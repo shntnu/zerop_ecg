@@ -1,0 +1,594 @@
+{
+  "split_sizes": {
+    "gallery": 17418,
+    "calib": 2183,
+    "test": 2198
+  },
+  "feature_dims": {
+    "intrinsic": 364,
+    "torso": 1384,
+    "atrial": 251,
+    "rhythm": 55
+  },
+  "benchmark0_official_6task": {
+    "Raw 12-lead beat (cosine kNN, 0 stats)": {
+      "superdiagnostic": {
+        "auroc": 0.8642,
+        "n_classes": 5,
+        "n_test": 2158
+      },
+      "subdiagnostic": {
+        "auroc": 0.8266,
+        "n_classes": 23,
+        "n_test": 2158
+      },
+      "diagnostic": {
+        "auroc": 0.7519,
+        "n_classes": 44,
+        "n_test": 2158
+      },
+      "form": {
+        "auroc": 0.682,
+        "n_classes": 19,
+        "n_test": 880
+      },
+      "rhythm": {
+        "auroc": 0.7169,
+        "n_classes": 12,
+        "n_test": 2098
+      },
+      "all": {
+        "auroc": 0.7296,
+        "n_classes": 71,
+        "n_test": 2198
+      }
+    },
+    "Raw 12-lead beat (unsup ZCA + CSLS + LLR)": {
+      "superdiagnostic": {
+        "auroc": 0.8751,
+        "n_classes": 5,
+        "n_test": 2158
+      },
+      "subdiagnostic": {
+        "auroc": 0.8915,
+        "n_classes": 23,
+        "n_test": 2158
+      },
+      "diagnostic": {
+        "auroc": 0.8545,
+        "n_classes": 44,
+        "n_test": 2158
+      },
+      "form": {
+        "auroc": 0.7831,
+        "n_classes": 19,
+        "n_test": 880
+      },
+      "rhythm": {
+        "auroc": 0.8829,
+        "n_classes": 12,
+        "n_test": 2098
+      },
+      "all": {
+        "auroc": 0.8485,
+        "n_classes": 71,
+        "n_test": 2198
+      }
+    },
+    "0p-ECG L0: Strict 0-corpus-stats (L2+LLR)": {
+      "superdiagnostic": {
+        "auroc": 0.8447,
+        "n_classes": 5,
+        "n_test": 2158
+      },
+      "subdiagnostic": {
+        "auroc": 0.8526,
+        "n_classes": 23,
+        "n_test": 2158
+      },
+      "diagnostic": {
+        "auroc": 0.8619,
+        "n_classes": 44,
+        "n_test": 2158
+      },
+      "form": {
+        "auroc": 0.7841,
+        "n_classes": 19,
+        "n_test": 880
+      },
+      "rhythm": {
+        "auroc": 0.9309,
+        "n_classes": 12,
+        "n_test": 2098
+      },
+      "all": {
+        "auroc": 0.8618,
+        "n_classes": 71,
+        "n_test": 2198
+      }
+    },
+    "0p-ECG L1: Unsup diagonal Z-score + LLR": {
+      "superdiagnostic": {
+        "auroc": 0.8994,
+        "n_classes": 5,
+        "n_test": 2158
+      },
+      "subdiagnostic": {
+        "auroc": 0.9115,
+        "n_classes": 23,
+        "n_test": 2158
+      },
+      "diagnostic": {
+        "auroc": 0.9049,
+        "n_classes": 44,
+        "n_test": 2158
+      },
+      "form": {
+        "auroc": 0.8446,
+        "n_classes": 19,
+        "n_test": 880
+      },
+      "rhythm": {
+        "auroc": 0.9435,
+        "n_classes": 12,
+        "n_test": 2098
+      },
+      "all": {
+        "auroc": 0.9052,
+        "n_classes": 71,
+        "n_test": 2198
+      }
+    },
+    "0p-ECG L2a: Single 2054D ZCA + CSLS + LLR": {
+      "superdiagnostic": {
+        "auroc": 0.918,
+        "ci90_half_width_1e3": 7,
+        "n_classes": 5,
+        "n_test": 2158
+      },
+      "subdiagnostic": {
+        "auroc": 0.9338,
+        "ci90_half_width_1e3": 8,
+        "n_classes": 23,
+        "n_test": 2158
+      },
+      "diagnostic": {
+        "auroc": 0.9341,
+        "ci90_half_width_1e3": 8,
+        "n_classes": 44,
+        "n_test": 2158
+      },
+      "form": {
+        "auroc": 0.8807,
+        "ci90_half_width_1e3": 12,
+        "n_classes": 19,
+        "n_test": 880
+      },
+      "rhythm": {
+        "auroc": 0.9448,
+        "ci90_half_width_1e3": 32,
+        "n_classes": 12,
+        "n_test": 2098
+      },
+      "all": {
+        "auroc": 0.9304,
+        "ci90_half_width_1e3": 7,
+        "n_classes": 71,
+        "n_test": 2198
+      }
+    },
+    "0p-ECG L2b: Dual Morph/Rhy ZCA + CSLS + LLR": {
+      "superdiagnostic": {
+        "auroc": 0.9163,
+        "ci90_half_width_1e3": 7,
+        "n_classes": 5,
+        "n_test": 2158
+      },
+      "subdiagnostic": {
+        "auroc": 0.933,
+        "ci90_half_width_1e3": 10,
+        "n_classes": 23,
+        "n_test": 2158
+      },
+      "diagnostic": {
+        "auroc": 0.9305,
+        "ci90_half_width_1e3": 8,
+        "n_classes": 44,
+        "n_test": 2158
+      },
+      "form": {
+        "auroc": 0.8829,
+        "ci90_half_width_1e3": 11,
+        "n_classes": 19,
+        "n_test": 880
+      },
+      "rhythm": {
+        "auroc": 0.9483,
+        "ci90_half_width_1e3": 31,
+        "n_classes": 12,
+        "n_test": 2098
+      },
+      "all": {
+        "auroc": 0.9295,
+        "ci90_half_width_1e3": 8,
+        "n_classes": 71,
+        "n_test": 2198
+      }
+    }
+  },
+  "benchmark1_superclass": {
+    "Raw 12-lead beat (cosine kNN, 0 stats)": {
+      "NORM": 0.9061,
+      "MI": 0.8433,
+      "STTC": 0.903,
+      "CD": 0.8495,
+      "HYP": 0.8095,
+      "mean_5_super": 0.8623,
+      "AFIB": 0.866,
+      "query_sec_2198": 0.364
+    },
+    "Raw 12-lead beat (unsup ZCA + CSLS + LLR)": {
+      "NORM": 0.9006,
+      "MI": 0.8419,
+      "STTC": 0.9006,
+      "CD": 0.8709,
+      "HYP": 0.855,
+      "mean_5_super": 0.8738,
+      "AFIB": 0.977,
+      "query_sec_2198": 0.48
+    },
+    "0p-ECG: Intrinsic 3D VCG only (rot-inv)": {
+      "NORM": 0.9069,
+      "MI": 0.8157,
+      "STTC": 0.8941,
+      "CD": 0.851,
+      "HYP": 0.8696,
+      "mean_5_super": 0.8674,
+      "AFIB": 0.9777,
+      "query_sec_2198": 0.471
+    },
+    "0p-ECG: Unified 2054D ZCA + CSLS + LLR": {
+      "NORM": 0.9363,
+      "MI": 0.9095,
+      "STTC": 0.9251,
+      "CD": 0.9166,
+      "HYP": 0.8962,
+      "mean_5_super": 0.9167,
+      "AFIB": 0.9825,
+      "query_sec_2198": 0.319
+    },
+    "0p-ECG: Dual Morph + Rhythm ZCA + CSLS + LLR": {
+      "NORM": 0.9345,
+      "MI": 0.9085,
+      "STTC": 0.9227,
+      "CD": 0.9139,
+      "HYP": 0.8944,
+      "mean_5_super": 0.9148,
+      "AFIB": 0.983,
+      "query_sec_2198": 0.526
+    }
+  },
+  "benchmark2_rhythm": {
+    "classes": {
+      "AFIB": {
+        "n_test": 152,
+        "auroc": 0.983,
+        "auprc": 0.9329
+      },
+      "AFLT": {
+        "n_test": 7,
+        "auroc": 0.8746,
+        "auprc": 0.5892
+      },
+      "BIGU": {
+        "n_test": 8,
+        "auroc": 0.8779,
+        "auprc": 0.5002
+      },
+      "PACE": {
+        "n_test": 28,
+        "auroc": 0.9735,
+        "auprc": 0.7947
+      },
+      "PSVT": {
+        "n_test": 2,
+        "auroc": 0.9961,
+        "auprc": 0.2255
+      },
+      "SARRH": {
+        "n_test": 77,
+        "auroc": 0.9381,
+        "auprc": 0.3904
+      },
+      "SBRAD": {
+        "n_test": 64,
+        "auroc": 0.9332,
+        "auprc": 0.5441
+      },
+      "SR": {
+        "n_test": 1674,
+        "auroc": 0.9,
+        "auprc": 0.9548
+      },
+      "STACH": {
+        "n_test": 82,
+        "auroc": 0.9908,
+        "auprc": 0.8368
+      },
+      "SVARR": {
+        "n_test": 14,
+        "auroc": 0.8739,
+        "auprc": 0.0323
+      },
+      "SVTAC": {
+        "n_test": 3,
+        "auroc": 0.9973,
+        "auprc": 0.2685
+      },
+      "TRIGU": {
+        "n_test": 2,
+        "auroc": 0.9879,
+        "auprc": 0.1442
+      }
+    },
+    "macro_auroc_all12": 0.9439,
+    "macro_auroc_core7": 0.9419,
+    "ectopy_form_codes": {
+      "PVC": {
+        "n_test": 114,
+        "auroc": 0.9939,
+        "auprc": 0.8553
+      },
+      "PAC": {
+        "n_test": 40,
+        "auroc": 0.9765,
+        "auprc": 0.4279
+      }
+    }
+  },
+  "benchmark3_subclass": {
+    "classes": {
+      "AMI": {
+        "n_gallery": 2466,
+        "n_test": 306,
+        "auroc": 0.96
+      },
+      "CLBBB": {
+        "n_gallery": 428,
+        "n_test": 54,
+        "auroc": 0.9984
+      },
+      "CRBBB": {
+        "n_gallery": 432,
+        "n_test": 54,
+        "auroc": 0.9965
+      },
+      "ILBBB": {
+        "n_gallery": 62,
+        "n_test": 8,
+        "auroc": 0.9341
+      },
+      "IMI": {
+        "n_gallery": 2618,
+        "n_test": 327,
+        "auroc": 0.9338
+      },
+      "IRBBB": {
+        "n_gallery": 894,
+        "n_test": 112,
+        "auroc": 0.9805
+      },
+      "ISCA": {
+        "n_gallery": 756,
+        "n_test": 93,
+        "auroc": 0.9287
+      },
+      "ISCI": {
+        "n_gallery": 318,
+        "n_test": 40,
+        "auroc": 0.9203
+      },
+      "ISC_": {
+        "n_gallery": 1019,
+        "n_test": 128,
+        "auroc": 0.951
+      },
+      "IVCD": {
+        "n_gallery": 630,
+        "n_test": 79,
+        "auroc": 0.7687
+      },
+      "LAFB/LPFB": {
+        "n_gallery": 1437,
+        "n_test": 179,
+        "auroc": 0.9604
+      },
+      "LAO/LAE": {
+        "n_gallery": 341,
+        "n_test": 42,
+        "auroc": 0.859
+      },
+      "LMI": {
+        "n_gallery": 161,
+        "n_test": 20,
+        "auroc": 0.882
+      },
+      "LVH": {
+        "n_gallery": 1708,
+        "n_test": 214,
+        "auroc": 0.9441
+      },
+      "NORM": {
+        "n_gallery": 7596,
+        "n_test": 963,
+        "auroc": 0.9345
+      },
+      "NST_": {
+        "n_gallery": 615,
+        "n_test": 77,
+        "auroc": 0.8266
+      },
+      "PMI": {
+        "n_gallery": 13,
+        "n_test": 2,
+        "auroc": 0.985
+      },
+      "RAO/RAE": {
+        "n_gallery": 79,
+        "n_test": 10,
+        "auroc": 0.953
+      },
+      "RVH": {
+        "n_gallery": 102,
+        "n_test": 12,
+        "auroc": 0.9811
+      },
+      "SEHYP": {
+        "n_gallery": 24,
+        "n_test": 2,
+        "auroc": 0.987
+      },
+      "STTC": {
+        "n_gallery": 1792,
+        "n_test": 222,
+        "auroc": 0.8859
+      },
+      "WPW": {
+        "n_gallery": 64,
+        "n_test": 8,
+        "auroc": 0.9205
+      },
+      "_AVB": {
+        "n_gallery": 658,
+        "n_test": 82,
+        "auroc": 0.9518
+      }
+    },
+    "macro_auroc_all23": 0.9323,
+    "macro_auroc_21_n5": 0.9272
+  },
+  "benchmark4_calibration": {
+    "NORM": {
+      "auroc": 0.9339,
+      "ece": 0.0206,
+      "va_width": 0.0168,
+      "conformal_90_recall": 0.9024,
+      "conformal_90_fpr": 0.1887
+    },
+    "MI": {
+      "auroc": 0.9065,
+      "ece": 0.015,
+      "va_width": 0.0134,
+      "conformal_90_recall": 0.88,
+      "conformal_90_fpr": 0.2385
+    },
+    "STTC": {
+      "auroc": 0.9216,
+      "ece": 0.0199,
+      "va_width": 0.0135,
+      "conformal_90_recall": 0.8714,
+      "conformal_90_fpr": 0.1831
+    },
+    "CD": {
+      "auroc": 0.9141,
+      "ece": 0.0122,
+      "va_width": 0.0146,
+      "conformal_90_recall": 0.869,
+      "conformal_90_fpr": 0.2209
+    },
+    "HYP": {
+      "auroc": 0.8935,
+      "ece": 0.0139,
+      "va_width": 0.0131,
+      "conformal_90_recall": 0.8702,
+      "conformal_90_fpr": 0.2707
+    },
+    "AFIB": {
+      "auroc": 0.9828,
+      "ece": 0.0071,
+      "va_width": 0.0089,
+      "conformal_90_recall": 0.9276,
+      "conformal_90_fpr": 0.0191
+    }
+  },
+  "benchmark5_fewshot": {
+    "CLBBB": {
+      "n_test": 54,
+      "full": 0.9984,
+      "10": 0.9396,
+      "25": 0.9849
+    },
+    "CRBBB": {
+      "n_test": 54,
+      "full": 0.9965,
+      "10": 0.9445,
+      "25": 0.9837
+    },
+    "WPW": {
+      "n_test": 8,
+      "full": 0.9205,
+      "10": 0.8583,
+      "25": 0.9045
+    },
+    "AFLT": {
+      "n_test": 7,
+      "full": 0.8746,
+      "10": 0.8948,
+      "25": 0.8712
+    },
+    "LAFB": {
+      "n_test": 162,
+      "full": 0.9813,
+      "10": 0.7841,
+      "25": 0.8934
+    },
+    "1AVB": {
+      "n_test": 79,
+      "full": 0.9553,
+      "10": 0.7637,
+      "25": 0.8523
+    }
+  },
+  "benchmark6_ood": {
+    "real_fold10_mahalanobis_p50": 18.341,
+    "real_fold10_mahalanobis_p95": 35.022,
+    "real_fold10_mahalanobis_p99": 47.972,
+    "corrupted_cases": {
+      "gaussian_noise_0p5mv": {
+        "mahalanobis_radius": 122.332,
+        "real_test_radius_percentile": 100.0,
+        "outlier_z5_fraction": 0.147,
+        "max_csls_similarity": 0.0088,
+        "real_test_csls_percentile": 0.86
+      },
+      "powerline_60hz_drift": {
+        "mahalanobis_radius": 65.082,
+        "real_test_radius_percentile": 99.95,
+        "outlier_z5_fraction": 0.0503,
+        "max_csls_similarity": 0.0506,
+        "real_test_csls_percentile": 42.17
+      },
+      "powerline_50hz": {
+        "mahalanobis_radius": 122.746,
+        "real_test_radius_percentile": 100.0,
+        "outlier_z5_fraction": 0.107,
+        "max_csls_similarity": 0.0255,
+        "real_test_csls_percentile": 9.14
+      },
+      "near_flatline_1uv": {
+        "mahalanobis_radius": 52.603,
+        "real_test_radius_percentile": 99.36,
+        "outlier_z5_fraction": 0.028,
+        "max_csls_similarity": 0.0729,
+        "real_test_csls_percentile": 66.88
+      },
+      "square_wave_saturation": {
+        "mahalanobis_radius": 151.579,
+        "real_test_radius_percentile": 100.0,
+        "outlier_z5_fraction": 0.5166,
+        "max_csls_similarity": 0.0705,
+        "real_test_csls_percentile": 65.24
+      }
+    }
+  }
+}

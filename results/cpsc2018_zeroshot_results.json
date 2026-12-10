@@ -1,0 +1,131 @@
+{
+  "n_external": 999,
+  "query_sec_unified": 0.196,
+  "query_sec_dual": 0.347,
+  "classes": {
+    "NORM (Sinus Normal)": {
+      "modality": "morph",
+      "n_gallery": 7596,
+      "n_pos": 135,
+      "raw_12l_knn_auroc": 0.8409,
+      "raw_12l_llr_auroc": 0.8481,
+      "zerop_unified_auroc": 0.8846,
+      "zerop_dual_auroc": 0.8723,
+      "supervised_logreg_auroc": 0.8758,
+      "supervised_mlp_auroc": 0.8703,
+      "zerop_unified_auprc": 0.5514
+    },
+    "AFIB (Atrial Fib)": {
+      "modality": "rhythm",
+      "n_gallery": 1211,
+      "n_pos": 180,
+      "raw_12l_knn_auroc": 0.8432,
+      "raw_12l_llr_auroc": 0.9597,
+      "zerop_unified_auroc": 0.9904,
+      "zerop_dual_auroc": 0.9916,
+      "supervised_logreg_auroc": 0.9881,
+      "supervised_mlp_auroc": 0.9869,
+      "zerop_unified_auprc": 0.969
+    },
+    "CLBBB (Left BBB)": {
+      "modality": "morph",
+      "n_gallery": 428,
+      "n_pos": 30,
+      "raw_12l_knn_auroc": 0.9796,
+      "raw_12l_llr_auroc": 0.9977,
+      "zerop_unified_auroc": 0.9975,
+      "zerop_dual_auroc": 0.9972,
+      "supervised_logreg_auroc": 0.9927,
+      "supervised_mlp_auroc": 0.9662,
+      "zerop_unified_auprc": 0.9559
+    },
+    "RBBB (Comp/Incomp)": {
+      "modality": "morph",
+      "n_gallery": 1326,
+      "n_pos": 270,
+      "raw_12l_knn_auroc": 0.9569,
+      "raw_12l_llr_auroc": 0.9698,
+      "zerop_unified_auroc": 0.9882,
+      "zerop_dual_auroc": 0.9874,
+      "supervised_logreg_auroc": 0.9781,
+      "supervised_mlp_auroc": 0.9793,
+      "zerop_unified_auprc": 0.9692
+    },
+    "1AVB (1st-deg AVB)": {
+      "modality": "morph",
+      "n_gallery": 634,
+      "n_pos": 102,
+      "raw_12l_knn_auroc": 0.5344,
+      "raw_12l_llr_auroc": 0.8945,
+      "zerop_unified_auroc": 0.9122,
+      "zerop_dual_auroc": 0.8958,
+      "supervised_logreg_auroc": 0.9354,
+      "supervised_mlp_auroc": 0.8879,
+      "zerop_unified_auprc": 0.751
+    },
+    "STD (ST Depression)": {
+      "modality": "morph",
+      "n_gallery": 807,
+      "n_pos": 114,
+      "raw_12l_knn_auroc": 0.6491,
+      "raw_12l_llr_auroc": 0.6632,
+      "zerop_unified_auroc": 0.6417,
+      "zerop_dual_auroc": 0.6402,
+      "supervised_logreg_auroc": 0.7091,
+      "supervised_mlp_auroc": 0.7132,
+      "zerop_unified_auprc": 0.1649
+    },
+    "STE (ST Elevation)": {
+      "modality": "morph",
+      "n_gallery": 22,
+      "n_pos": 31,
+      "raw_12l_knn_auroc": 0.5379,
+      "raw_12l_llr_auroc": 0.5438,
+      "zerop_unified_auroc": 0.5766,
+      "zerop_dual_auroc": 0.5941,
+      "supervised_logreg_auroc": 0.6028,
+      "supervised_mlp_auroc": 0.3672,
+      "zerop_unified_auprc": 0.0948
+    },
+    "PAC (Prem Atrial)": {
+      "modality": "rhythm",
+      "n_gallery": 318,
+      "n_pos": 99,
+      "raw_12l_knn_auroc": 0.5484,
+      "raw_12l_llr_auroc": 0.6467,
+      "zerop_unified_auroc": 0.9094,
+      "zerop_dual_auroc": 0.9031,
+      "supervised_logreg_auroc": 0.8761,
+      "supervised_mlp_auroc": 0.8573,
+      "zerop_unified_auprc": 0.6681
+    },
+    "PVC (Prem Ventric)": {
+      "modality": "rhythm",
+      "n_gallery": 915,
+      "n_pos": 102,
+      "raw_12l_knn_auroc": 0.5398,
+      "raw_12l_llr_auroc": 0.6008,
+      "zerop_unified_auroc": 0.9258,
+      "zerop_dual_auroc": 0.9335,
+      "supervised_logreg_auroc": 0.9279,
+      "supervised_mlp_auroc": 0.9197,
+      "zerop_unified_auprc": 0.7786
+    }
+  },
+  "macro_orig_7": {
+    "raw_knn": 0.7631,
+    "raw_llr": 0.8395,
+    "zerop_unified": 0.8559,
+    "zerop_dual": 0.8541,
+    "supervised_logreg": 0.8689,
+    "supervised_mlp": 0.8244
+  },
+  "macro_all_9": {
+    "raw_knn": 0.7145,
+    "raw_llr": 0.7916,
+    "zerop_unified": 0.8696,
+    "zerop_dual": 0.8684,
+    "supervised_logreg": 0.8762,
+    "supervised_mlp": 0.8386
+  }
+}
