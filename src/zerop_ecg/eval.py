@@ -7,12 +7,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import platform
+import subprocess
+import sys
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Iterable
 
 import numpy as np
+import scipy
+import sklearn
 from scipy.stats import rankdata
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -210,7 +215,6 @@ def tune_and_score_retrieval_tasks(
         r_g = compute_gallery_hubness(G, csls_k=csls_k) if csls_k > 0 else None
         S_val = csls_similarity(Qv @ G.T, r_g, csls_k=csls_k)
 
-        improved_tasks: set[str] = set()
         for temp in temp_list:
             sc_v_all = _batched_task_llr(S_val, Y_pos_all, Y_neg_all, n_pos_all, n_neg_all, temp=temp)
             for tname in task_names:
@@ -223,47 +227,52 @@ def tune_and_score_retrieval_tasks(
                     best_per_task[tname]["reg"] = float(reg)
                     best_per_task[tname]["temp"] = float(temp)
                     best_per_task[tname]["val_scores"] = sc_v
-                    improved_tasks.add(tname)
 
-        if improved_tasks:
-            if eigvals is not None:
-                inv_pow = (eigvals + reg * mean_eig) ** (-gamma)
-                Qt = l2_norm_rows(Z_test_e * inv_pow[None, :])
-            else:
-                Qt = l2_norm_rows(Z_test)
-            S_test = csls_similarity(Qt @ G.T, r_g, csls_k=csls_k)
+    # Score held-out test set strictly once per task using frozen validation winners
+    tasks_by_reg: dict[float, list[str]] = {}
+    for tname in task_names:
+        tasks_by_reg.setdefault(best_per_task[tname]["reg"], []).append(tname)
 
-            # Group improved tasks by their chosen temp to avoid redundant exp() calls
-            temps_needed: dict[float, list[str]] = {}
-            for tname in improved_tasks:
-                temps_needed.setdefault(best_per_task[tname]["temp"], []).append(tname)
-            for temp, tlist in temps_needed.items():
-                sc_t_all = _batched_task_llr(S_test, Y_pos_all, Y_neg_all, n_pos_all, n_neg_all, temp=temp)
-                for tname in tlist:
-                    tm = tasks[tname]["tm"]
-                    best_per_task[tname]["test_scores"] = sc_t_all[tm, col_slices[tname]]
+    for reg, reg_tasks in tasks_by_reg.items():
+        if eigvals is not None:
+            inv_pow = (eigvals + reg * mean_eig) ** (-gamma)
+            G = l2_norm_rows(Z_gal_e * inv_pow[None, :])
+            Qt = l2_norm_rows(Z_test_e * inv_pow[None, :])
+        else:
+            G = l2_norm_rows(Z_gal)
+            Qt = l2_norm_rows(Z_test)
+        r_g = compute_gallery_hubness(G, csls_k=csls_k) if csls_k > 0 else None
+        S_test = csls_similarity(Qt @ G.T, r_g, csls_k=csls_k)
+
+        temps_needed: dict[float, list[str]] = {}
+        for tname in reg_tasks:
+            temps_needed.setdefault(best_per_task[tname]["temp"], []).append(tname)
+        for temp, tlist in temps_needed.items():
+            sc_t_all = _batched_task_llr(S_test, Y_pos_all, Y_neg_all, n_pos_all, n_neg_all, temp=temp)
+            for tname in tlist:
+                tm = tasks[tname]["tm"]
+                best_per_task[tname]["test_scores"] = sc_t_all[tm, col_slices[tname]]
 
     return best_per_task
 
 
-def _fit_logreg_path(
+def _fit_logreg_path_val(
     X_tr: np.ndarray,
     y_tr: np.ndarray,
     X_va: np.ndarray,
-    X_te: np.ndarray,
     c_list: list[float],
-) -> tuple[np.ndarray, np.ndarray]:
-    """Fit warm-started L2 LogisticRegression path along sorted C values for one binary label."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Fit warm-started L2 LogisticRegression path along sorted C values on train and score val only."""
     n_c = len(c_list)
+    n_feat = X_tr.shape[1]
     n_pos = int(np.sum(y_tr > 0.5))
+    coefs = np.zeros((n_c, n_feat), dtype=np.float64)
+    intercepts = np.zeros(n_c, dtype=np.float64)
     if n_pos == 0 or n_pos == len(y_tr):
         p0 = float(n_pos) / max(1, len(y_tr))
-        return (
-            np.full((n_c, len(X_va)), p0, dtype=np.float32),
-            np.full((n_c, len(X_te)), p0, dtype=np.float32),
-        )
+        intercepts[:] = p0
+        return np.full((n_c, len(X_va)), p0, dtype=np.float32), coefs, intercepts
     sv = np.empty((n_c, len(X_va)), dtype=np.float32)
-    st = np.empty((n_c, len(X_te)), dtype=np.float32)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         clf = LogisticRegression(
@@ -272,9 +281,10 @@ def _fit_logreg_path(
         for ci, c_val in enumerate(c_list):
             clf.set_params(C=c_val)
             clf.fit(X_tr, y_tr)
+            coefs[ci] = clf.coef_[0]
+            intercepts[ci] = float(clf.intercept_[0])
             sv[ci] = clf.decision_function(X_va).astype(np.float32)
-            st[ci] = clf.decision_function(X_te).astype(np.float32)
-    return sv, st
+    return sv, coefs, intercepts
 
 
 def tune_and_score_logreg_tasks(
@@ -288,7 +298,8 @@ def tune_and_score_logreg_tasks(
 ) -> dict[str, dict]:
     """
     Tune L2 LogisticRegression scalar C per task strictly on Fold-9 validation macro AUROC
-    using Winsorized Z-score standardization fit on Folds 1 to 8 only, then score Fold 10.
+    using Winsorized Z-score standardization fit on Folds 1 to 8 only, then score Fold 10
+    once with the validation-selected model weights.
     """
     stdz = UnsupervisedWhitener(clip=clip, soft_clip=True, gamma=0.0, standardize=True).fit(X_gal)
     Z_gal = stdz.whitened_unnormalized(X_gal).astype(np.float32)
@@ -306,19 +317,22 @@ def tune_and_score_logreg_tasks(
         X_va = Z_val[vm]
         X_te = Z_test[tm]
         n_classes = Yg.shape[1]
+        n_feat = X_tr.shape[1]
 
         all_sv = np.empty((n_c, len(X_va), n_classes), dtype=np.float32)
-        all_st = np.empty((n_c, len(X_te), n_classes), dtype=np.float32)
+        all_coefs = np.empty((n_c, n_classes, n_feat), dtype=np.float64)
+        all_intercepts = np.empty((n_c, n_classes), dtype=np.float64)
 
         with ThreadPoolExecutor(max_workers=min(max_workers, n_classes)) as pool:
             futs = [
-                (j, pool.submit(_fit_logreg_path, X_tr, Yg[:, j], X_va, X_te, c_list))
+                (j, pool.submit(_fit_logreg_path_val, X_tr, Yg[:, j], X_va, c_list))
                 for j in range(n_classes)
             ]
             for j, fut in futs:
-                sv_j, st_j = fut.result()
+                sv_j, coef_j, int_j = fut.result()
                 all_sv[:, :, j] = sv_j
-                all_st[:, :, j] = st_j
+                all_coefs[:, j, :] = coef_j
+                all_intercepts[:, j] = int_j
 
         best_val = -1.0
         best_ci = 0
@@ -328,11 +342,16 @@ def tune_and_score_logreg_tasks(
                 best_val = auc_v
                 best_ci = ci
 
+        # Score held-out test set strictly once with the validation-selected C weights
+        best_test_scores = (
+            X_te.astype(np.float64) @ all_coefs[best_ci].T + all_intercepts[best_ci][None, :]
+        ).astype(np.float32)
+
         results[task_name] = {
             "val_auroc": float(best_val),
             "C": float(c_list[best_ci]),
             "val_scores": all_sv[best_ci],
-            "test_scores": all_st[best_ci],
+            "test_scores": best_test_scores,
         }
 
     return results
@@ -471,3 +490,28 @@ def save_predictions_npz(path: Path, arrays: dict[str, np.ndarray]) -> dict:
 def write_manifest(manifest_path: Path, payload: dict) -> None:
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(payload, indent=2) + "\n")
+
+
+def collect_run_provenance(repo_root: Path | None = None) -> dict[str, str | None]:
+    """Capture lightweight code and runtime provenance metadata for benchmark JSON outputs."""
+    git_commit: str | None = None
+    if repo_root is not None:
+        try:
+            res = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            git_commit = res.stdout.strip() or None
+        except Exception:
+            git_commit = None
+    return {
+        "git_commit": git_commit,
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "scikit_learn": sklearn.__version__,
+    }

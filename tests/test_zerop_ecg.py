@@ -246,3 +246,130 @@ def test_venn_abers_and_conformal_recall():
     thr = conformal_recall_threshold(cal_s, cal_y, target_fnr=0.10)
     emp_cal_recall = float(np.mean(cal_s[cal_y == 1] >= thr))
     assert emp_cal_recall >= 0.90
+
+
+def test_venn_abers_query_independence_and_small_n_conformal():
+    # Regression test for batch-dependent rescaling in simplified_venn_abers
+    cal_s = np.array([0.15, 0.35014, 0.85, 0.90], dtype=np.float64)
+    cal_y = np.array([0, 0, 1, 1], dtype=np.float64)
+    one_pt, one_lo, one_hi = simplified_venn_abers(cal_s, cal_y, np.array([0.35034]))
+    two_pt, two_lo, two_hi = simplified_venn_abers(cal_s, cal_y, np.array([0.35034, 1.1]))
+    np.testing.assert_allclose(one_pt[0], two_pt[0], rtol=0.0, atol=1e-12)
+    np.testing.assert_allclose(one_lo[0], two_lo[0], rtol=0.0, atol=1e-12)
+    np.testing.assert_allclose(one_hi[0], two_hi[0], rtol=0.0, atol=1e-12)
+
+    # Regression test for small-n finite-sample conformal recall control
+    assert conformal_recall_threshold(np.array([0.1, 0.2]), np.array([0, 0]), target_fnr=0.10) == float("-inf")
+    s8 = np.linspace(-0.8, 0.8, 8)
+    y8 = np.ones(8)
+    assert conformal_recall_threshold(s8, y8, target_fnr=0.10) == float("-inf")
+    s9 = np.linspace(-0.9, 0.9, 9)
+    y9 = np.ones(9)
+    assert conformal_recall_threshold(s9, y9, target_fnr=0.10) == pytest.approx(float(s9[0]))
+
+
+def test_input_validation_constant_gallery_and_45hz_boundary(tmp_path):
+    from zerop_ecg.engine import UnsupervisedWhitener
+    from zerop_ecg.features import _whole_strip_spectral_12l
+    from zerop_ecg.io import CANONICAL_LEADS, load_wfdb_ecg
+
+    # Constant gallery must not produce NaN/Inf in ZCA whitening
+    X_const = np.ones((8, 6), dtype=np.float32) * 3.0
+    w = UnsupervisedWhitener(gamma=0.50, reg=0.20).fit(X_const)
+    out_w = w.transform(X_const)
+    assert np.all(np.isfinite(out_w))
+
+    # Short or malformed ECG inputs must fail cleanly with ValueError
+    with pytest.raises(ValueError, match="too short"):
+        extract_0p_ecg(np.zeros((10, 12)), fs=250.0)
+    with pytest.raises(ValueError, match="too short"):
+        extract_beat_retaining_waveform(np.zeros((50, 12)), fs=250.0)
+    with pytest.raises(ValueError, match="shape"):
+        extract_0p_ecg(np.zeros((2500, 11)), fs=250.0)
+
+    # 45 Hz boundary must never yield relative HF bandpower > 1.0
+    t = np.arange(2500, dtype=np.float64)[:, None] / 250.0
+    tone_45 = np.sin(2.0 * np.pi * 45.0 * t) * np.ones((1, 12))
+    spec_feats = _whole_strip_spectral_12l(np.zeros_like(tone_45), tone_45, fs=250.0)
+    hf_rel = spec_feats[-24:-12]
+    assert np.all(hf_rel >= 0.0) and np.all(hf_rel <= 1.0 + 1e-9)
+
+    # Missing lead in WFDB header raises by default and warns when allow_missing_leads=True
+    n_samp = 300
+    present_leads = [ln for ln in CANONICAL_LEADS if ln != "V2"]
+    dat_path = tmp_path / "rec11.dat"
+    np.zeros((n_samp, len(present_leads)), dtype="<i2").tofile(dat_path)
+    hea_lines = [f"rec11 {len(present_leads)} 250 {n_samp}"] + [
+        f"rec11.dat 16 1000.0/mV 16 0 0 0 0 {ln}" for ln in present_leads
+    ]
+    (tmp_path / "rec11.hea").write_text("\n".join(hea_lines) + "\n")
+    with pytest.raises(ValueError, match="V2"):
+        load_wfdb_ecg(tmp_path / "rec11")
+    with pytest.warns(UserWarning, match="V2"):
+        sig, fs = load_wfdb_ecg(tmp_path / "rec11", allow_missing_leads=True)
+    assert sig.shape == (n_samp, 12) and fs == 250.0
+    assert np.all(sig[:, CANONICAL_LEADS.index("V2")] == 0.0)
+
+
+def test_eval_deferred_scoring_and_cache_alignment_guards(tmp_path):
+    import importlib.util
+    from pathlib import Path
+    from zerop_ecg.eval import tune_and_score_logreg_tasks, tune_and_score_retrieval_tasks
+
+    rng = np.random.default_rng(7)
+    X_gal = rng.normal(size=(80, 12)).astype(np.float32)
+    X_val = rng.normal(size=(30, 12)).astype(np.float32)
+    X_test = rng.normal(size=(25, 12)).astype(np.float32)
+    w_true = rng.normal(size=(12, 2)).astype(np.float32)
+    Yg = ((X_gal @ w_true + rng.normal(0, 0.3, (80, 2))) > 0).astype(np.float32)
+    Yv = ((X_val @ w_true + rng.normal(0, 0.3, (30, 2))) > 0).astype(np.float32)
+    Yt = ((X_test @ w_true + rng.normal(0, 0.3, (25, 2))) > 0).astype(np.float32)
+    tasks = {
+        "t": {
+            "gm": np.ones(len(X_gal), dtype=bool),
+            "vm": np.ones(len(X_val), dtype=bool),
+            "tm": np.ones(len(X_test), dtype=bool),
+            "Yg": Yg,
+            "Yv": Yv,
+            "Yt": Yt,
+        }
+    }
+    ret = tune_and_score_retrieval_tasks(X_gal, X_val, X_test, tasks, reg_grid=(0.1, 0.5), temp_grid=(0.1, 0.2), csls_k=5)
+    lr = tune_and_score_logreg_tasks(X_gal, X_val, X_test, tasks, c_grid=(0.01, 0.1, 1.0), max_workers=2)
+    assert ret["t"]["test_scores"].shape == (25, 2) and np.all(np.isfinite(ret["t"]["test_scores"]))
+    assert lr["t"]["test_scores"].shape == (25, 2) and np.all(np.isfinite(lr["t"]["test_scores"]))
+
+    # Verify PTB-XL cache validator rejects missing or permuted ecg_id
+    root = Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location("run_ptbxl_benchmark", root / "scripts" / "run_ptbxl_benchmark.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    good = {"ecg_id": np.array([100, 200], dtype=np.int64), "waveform_rich": np.zeros((2, 2037), dtype=np.float32)}
+    mod._validate_ptbxl_cache(good, np.array([100, 200], dtype=np.int64), tmp_path / "c.npz", ["waveform_rich"])
+    with pytest.raises(ValueError, match="ecg_id"):
+        mod._validate_ptbxl_cache(
+            {"waveform_rich": np.zeros((2, 2037), dtype=np.float32)},
+            np.array([100, 200], dtype=np.int64),
+            tmp_path / "c.npz",
+            ["waveform_rich"],
+        )
+    with pytest.raises(ValueError, match="ecg_id"):
+        mod._validate_ptbxl_cache(good, np.array([200, 100], dtype=np.int64), tmp_path / "c.npz", ["waveform_rich"])
+
+    # Verify CPSC discovery rejects partial shard directories when require_complete=True
+    spec_c = importlib.util.spec_from_file_location("run_cpsc_zeroshot", root / "scripts" / "run_cpsc_zeroshot.py")
+    mod_c = importlib.util.module_from_spec(spec_c)
+    spec_c.loader.exec_module(mod_c)
+    orig_root = mod_c.CPSC_ROOT
+    try:
+        mod_c.CPSC_ROOT = tmp_path
+        (tmp_path / "g1").mkdir()
+        (tmp_path / "g1" / "RECORDS").write_text("A0001\n")
+        (tmp_path / "g1" / "A0001.hea").write_text("A0001 12 500 5000\n")
+        (tmp_path / "g1" / "A0001.mat").write_bytes(b"1234")
+        with pytest.raises(FileNotFoundError, match="Incomplete CPSC"):
+            mod_c.discover_cpsc_records(("g1", "g2"), require_complete=True)
+        partial = mod_c.discover_cpsc_records(("g1", "g2"), require_complete=False)
+        assert [rid for rid, _ in partial] == ["A0001"]
+    finally:
+        mod_c.CPSC_ROOT = orig_root

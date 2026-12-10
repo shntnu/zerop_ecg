@@ -1,6 +1,7 @@
 """WFDB / PhysioNet 12-lead ECG reader with canonical lead ordering and resampling."""
 
 from pathlib import Path
+import warnings
 import numpy as np
 from scipy.io import loadmat
 from scipy.signal import resample_poly
@@ -45,10 +46,15 @@ def _parse_hea(hea_path: Path):
     return n_sig, fs, n_samp, gains, baselines, lead_names, data_file
 
 
-def load_wfdb_ecg(record_prefix: Path | str, target_fs: float = 250.0) -> tuple[np.ndarray, float]:
+def load_wfdb_ecg(
+    record_prefix: Path | str,
+    target_fs: float = 250.0,
+    allow_missing_leads: bool = False,
+) -> tuple[np.ndarray, float]:
     """
     Load a 12-lead WFDB ECG (.hea + .dat or .mat) in millivolts,
     reordered to CANONICAL_LEADS and resampled to target_fs (default 250 Hz).
+    Raises ValueError if any canonical lead is absent unless allow_missing_leads=True.
     """
     prefix = Path(record_prefix)
     hea_path = prefix.with_suffix(".hea")
@@ -71,6 +77,13 @@ def load_wfdb_ecg(record_prefix: Path | str, target_fs: float = 250.0) -> tuple[
         canon = _LEAD_ALIASES.get(nm.replace("-", "").replace(" ", ""))
         if canon:
             name_to_idx[canon] = idx
+
+    missing_leads = [lname for lname in CANONICAL_LEADS if lname not in name_to_idx]
+    if missing_leads:
+        msg = f"{hea_path}: missing canonical 12-lead channels {missing_leads}"
+        if not allow_missing_leads:
+            raise ValueError(msg)
+        warnings.warn(f"{msg}; zero-filling missing channels because allow_missing_leads=True", stacklevel=2)
 
     ordered = np.zeros((ecg_mv.shape[0], 12), dtype=np.float64)
     for out_i, lname in enumerate(CANONICAL_LEADS):

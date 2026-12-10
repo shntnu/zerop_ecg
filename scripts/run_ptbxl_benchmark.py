@@ -55,6 +55,7 @@ from zerop_ecg.eval import (
     LOGREG_C_GRID,
     RETRIEVAL_REG_GRID,
     RETRIEVAL_TEMP_GRID,
+    collect_run_provenance,
     fit_fold_imputation,
     paired_cluster_bootstrap_auroc,
     safe_macro_auprc,
@@ -140,11 +141,56 @@ def load_ptbxl_metadata() -> tuple[list[dict], dict[str, dict]]:
     return records, scp_meta
 
 
+EXPECTED_FEATURE_SHAPES: dict[str, tuple[int, ...]] = {
+    "intrinsic": (364,),
+    "torso": (1384,),
+    "atrial": (251,),
+    "rhythm": (55,),
+    "raw_beat": (1200,),
+    "waveform_rich": (2037,),
+}
+
+
+def _validate_ptbxl_cache(
+    arrays: dict[str, np.ndarray],
+    expected_ecg_ids: np.ndarray,
+    cache_path: Path,
+    required_keys: list[str],
+) -> None:
+    """Validate that a cached PTB-XL feature archive matches expected ecg_id order and shapes."""
+    if "ecg_id" not in arrays:
+        raise ValueError(
+            f"Feature cache {cache_path} lacks an 'ecg_id' index array and cannot be safely aligned. "
+            "Delete the stale cache file and rerun to regenerate it with verified ecg_id alignment."
+        )
+    cached_ids = np.asarray(arrays["ecg_id"], dtype=np.int64)
+    if cached_ids.shape != expected_ecg_ids.shape or not np.array_equal(cached_ids, expected_ecg_ids):
+        raise ValueError(
+            f"Feature cache {cache_path} ecg_id ordering or row count does not match ptbxl_database.csv "
+            f"(cache len={len(cached_ids)}, expected len={len(expected_ecg_ids)}). "
+            "Delete the stale cache file and rerun."
+        )
+    n_expected = len(expected_ecg_ids)
+    for k in required_keys:
+        if k not in arrays:
+            raise ValueError(f"Feature cache {cache_path} is missing required key {k!r}.")
+        exp_tail = EXPECTED_FEATURE_SHAPES.get(k)
+        if arrays[k].shape[0] != n_expected or (exp_tail is not None and arrays[k].shape[1:] != exp_tail):
+            raise ValueError(
+                f"Feature cache {cache_path} array {k!r} has shape {arrays[k].shape}; "
+                f"expected {(n_expected, *exp_tail) if exp_tail is not None else (n_expected,)}."
+            )
+
+
 def featurize_or_load(records: list[dict]) -> dict[str, np.ndarray]:
+    expected_ids = np.array([r["ecg_id"] for r in records], dtype=np.int64)
     if CACHE_PATH.exists():
         print(f"Loading cached 0p-ECG features from {CACHE_PATH}...", flush=True)
-        z = np.load(CACHE_PATH)
-        arrays = {k: z[k] for k in z.files}
+        with np.load(CACHE_PATH) as z:
+            arrays = {k: z[k] for k in z.files}
+        _validate_ptbxl_cache(
+            arrays, expected_ids, CACHE_PATH, required_keys=["intrinsic", "torso", "atrial", "rhythm", "raw_beat"]
+        )
     else:
         n_workers = min(10, os.cpu_count() or 4)
         paths = [r["filename_hr"] for r in records]
@@ -160,12 +206,18 @@ def featurize_or_load(records: list[dict]) -> dict[str, np.ndarray]:
                     dt = time.perf_counter() - t0
                     print(f"  {idx:5d}/{len(paths)} done ({dt:5.1f}s, {1000*dt/idx:.2f} ms/ECG wall)", flush=True)
         arrays = {k: np.stack(v, axis=0) for k, v in out.items()}
+        arrays["ecg_id"] = expected_ids
         np.savez(CACHE_PATH, **arrays)
 
     if "waveform_rich" not in arrays:
         if WAVEFORM_RICH_CACHE.exists():
             print(f"Loading cached beat-retaining waveform features from {WAVEFORM_RICH_CACHE}...", flush=True)
-            arrays["waveform_rich"] = np.load(WAVEFORM_RICH_CACHE)["waveform_rich"]
+            with np.load(WAVEFORM_RICH_CACHE) as zw:
+                wf_loaded = {k: zw[k] for k in zw.files}
+            _validate_ptbxl_cache(
+                wf_loaded, expected_ids, WAVEFORM_RICH_CACHE, required_keys=["waveform_rich"]
+            )
+            arrays["waveform_rich"] = wf_loaded["waveform_rich"]
         else:
             n_workers = min(10, os.cpu_count() or 4)
             paths = [r["filename_hr"] for r in records]
@@ -183,8 +235,10 @@ def featurize_or_load(records: list[dict]) -> dict[str, np.ndarray]:
                         dt = time.perf_counter() - t0
                         print(f"  {idx:5d}/{len(paths)} done ({dt:5.1f}s)", flush=True)
             wf_arr = np.stack(vecs, axis=0)
-            np.savez(WAVEFORM_RICH_CACHE, waveform_rich=wf_arr)
+            np.savez(WAVEFORM_RICH_CACHE, ecg_id=expected_ids, waveform_rich=wf_arr)
             arrays["waveform_rich"] = wf_arr
+    else:
+        _validate_ptbxl_cache(arrays, expected_ids, CACHE_PATH, required_keys=["waveform_rich"])
 
     return arrays
 
@@ -413,6 +467,7 @@ def main() -> None:
     }
 
     results_json: dict = {
+        "provenance": collect_run_provenance(ROOT),
         "split_sizes": {
             "all_aligned": {"gallery": int(len(g_idx_all)), "val": int(len(v_idx_all)), "test": int(len(t_idx_all))},
             "complete_case": {"gallery": int(len(g_idx_cc)), "val": int(len(v_idx_cc)), "test": int(len(t_idx_cc))},

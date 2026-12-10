@@ -378,7 +378,7 @@ def _whole_strip_spectral_12l(ecg_clean: np.ndarray, ecg_raw: np.ndarray, fs: fl
         feats.append(bp / tot_all)
         feats.append(np.log1p(bp / max(1, n)))
 
-    m_hf = (freqs >= 45.0) & (freqs <= min(115.0, 0.48 * fs))
+    m_hf = (freqs > 45.0) & (freqs <= min(115.0, 0.48 * fs))
     bp_hf = np.sum(spec_raw[m_hf], axis=0) if np.any(m_hf) else np.zeros(ecg_clean.shape[1], dtype=np.float64)
     feats.append(bp_hf / tot_all)
     feats.append(np.log1p(bp_hf / max(1, n)))
@@ -480,8 +480,27 @@ def _compute_beat_retaining_waveform(
     return np.nan_to_num(vec, 0.0, posinf=0.0, neginf=0.0).astype(np.float32)
 
 
+def _validate_ecg_input(ecg_raw: np.ndarray, fs: float) -> np.ndarray:
+    """Validate 12-lead ECG array shape, finiteness, sampling rate, and minimum duration."""
+    if not np.isfinite(fs) or fs <= 0.0:
+        raise ValueError(f"Sampling rate fs must be positive and finite; got {fs!r}.")
+    arr = np.asarray(ecg_raw, dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[1] != 12:
+        raise ValueError(f"Expected 12-lead ECG array of shape (n_samples, 12); got {arr.shape}.")
+    min_samples = max(32, int(round(fs)))
+    if arr.shape[0] < min_samples:
+        raise ValueError(
+            f"ECG recording is too short ({arr.shape[0]} samples at {fs} Hz); "
+            f"need at least {min_samples} samples (>= 1.0 s)."
+        )
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("ECG recording contains NaN or infinite values.")
+    return arr
+
+
 def extract_beat_retaining_waveform(ecg_raw: np.ndarray, fs: float = 250.0) -> np.ndarray:
     """Fast standalone extractor for the 2,037D beat-retaining waveform baseline."""
+    ecg_raw = _validate_ecg_input(ecg_raw, fs=fs)
     T_raw = len(ecg_raw)
     if abs(fs - 250.0) < 1e-3 and T_raw > 30:
         ecg_lp = sosfiltfilt(_SOS_LP_45, ecg_raw, axis=0)
@@ -567,6 +586,7 @@ def extract_0p_ecg(ecg_raw: np.ndarray, fs: float = 250.0) -> dict:
       - 'track':      (100, 11) continuous geometric track for Stage-2 alignment
       - 'raw_beat':   (100 * 12,) median 12-lead beat for raw-waveform baseline comparison
     """
+    ecg_raw = _validate_ecg_input(ecg_raw, fs=fs)
     T_raw = len(ecg_raw)
     if abs(fs - 250.0) < 1e-3 and T_raw > 30:
         ecg_hf = sosfiltfilt(_SOS_HF_250, ecg_raw, axis=0)

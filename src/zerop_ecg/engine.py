@@ -97,10 +97,15 @@ class UnsupervisedWhitener:
             C = (Z.T @ Z) / max(1, len(Z))
             eigvals, eigvecs = np.linalg.eigh(C)
             eigvals = np.maximum(eigvals, 0.0)
-            lam = self.reg * float(np.mean(eigvals))
-            inv_pow = (eigvals + lam) ** (-self.gamma)
-            self.W_ = (eigvecs * inv_pow[None, :]) @ eigvecs.T
-            Zw = Z @ self.W_
+            mean_eig = float(np.mean(eigvals))
+            if mean_eig <= 1e-12:
+                self.W_ = None
+                Zw = Z
+            else:
+                lam = max(self.reg * mean_eig, 1e-12)
+                inv_pow = (eigvals + lam) ** (-self.gamma)
+                self.W_ = (eigvecs * inv_pow[None, :]) @ eigvecs.T
+                Zw = Z @ self.W_
         else:
             self.W_ = None
             Zw = Z
@@ -392,12 +397,13 @@ def simplified_venn_abers(cal_scores: np.ndarray, cal_y: np.ndarray, test_scores
     """
     Fast Inductive Venn-Abers (IVAP / SVA) calibration.
     Works on bounded [0, 1] probabilities or unbounded real LLR scores
-    (monotonically mapped via logistic sigmoid onto (0, 1) before 1e-3 quantization).
+    (monotonically mapped via logistic sigmoid onto (0, 1) before 1e-3 quantization
+    when calibration scores lie outside [0, 1]; strictly independent of test batch composition).
     Returns minimax point estimate p = p1 / (1 - p0 + p1) and bounds [p_lo, p_hi].
     """
-    cal_s = cal_scores.astype(np.float64)
-    te_s = test_scores.astype(np.float64)
-    if np.min(cal_s) < 0.0 or np.max(cal_s) > 1.0 or np.min(te_s) < 0.0 or np.max(te_s) > 1.0:
+    cal_s = np.asarray(cal_scores, dtype=np.float64)
+    te_s = np.asarray(test_scores, dtype=np.float64)
+    if np.min(cal_s) < 0.0 or np.max(cal_s) > 1.0:
         med = float(np.median(cal_s))
         scale = float(np.std(cal_s)) + 1e-6
         cal_s = 1.0 / (1.0 + np.exp(-np.clip((cal_s - med) / scale, -20.0, 20.0)))
@@ -428,10 +434,17 @@ def conformal_recall_threshold(cal_scores: np.ndarray, cal_y: np.ndarray, target
     """
     Finite-sample Conformal Risk Control threshold on positive calibration examples
     guaranteeing expected FNR <= target_fnr (recall >= 1 - target_fnr) on exchangeable test data.
+    Returns -inf when n == 0 or floor((n + 1) * target_fnr) == 0 so finite-sample control holds.
     """
-    pos = np.sort(cal_scores[cal_y == 1])
+    if target_fnr <= 0.0:
+        return float("-inf")
+    if target_fnr >= 1.0:
+        return float("inf")
+    pos = np.sort(np.asarray(cal_scores, dtype=np.float64)[np.asarray(cal_y) == 1])
     n = len(pos)
     if n == 0:
-        return 0.0
-    k = max(0, int(np.floor((n + 1) * target_fnr)) - 1)
-    return float(pos[min(k, n - 1)])
+        return float("-inf")
+    m = int(np.floor((n + 1) * target_fnr))
+    if m <= 0:
+        return float("-inf")
+    return float(pos[min(m - 1, n - 1)])
