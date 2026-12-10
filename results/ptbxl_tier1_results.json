@@ -1,593 +1,6124 @@
 {
   "split_sizes": {
-    "gallery": 17418,
-    "calib": 2183,
-    "test": 2198
+    "all_aligned": {
+      "gallery": 17418,
+      "val": 2183,
+      "test": 2198
+    },
+    "complete_case": {
+      "gallery": 17414,
+      "val": 2183,
+      "test": 2198
+    },
+    "missing_rows_by_table": {
+      "unig": 4,
+      "ecgdeli": 0,
+      "12sl": 0,
+      "missing_unig_folds": [
+        7,
+        8,
+        6,
+        7
+      ]
+    }
   },
   "feature_dims": {
     "intrinsic": 364,
     "torso": 1384,
     "atrial": 251,
-    "rhythm": 55
+    "rhythm": 55,
+    "torso_subblocks": {
+      "torso_phase_warped": 848,
+      "torso_spectral": 64,
+      "torso_clinical": 472
+    },
+    "median_beat": 1200,
+    "beat_retaining_waveform": 2037,
+    "ecgdeli_raw": 531,
+    "ecgdeli_imputed_with_indicators": 577,
+    "unig_raw": 748,
+    "unig_imputed_with_indicators": 787,
+    "12sl_raw": 782,
+    "12sl_imputed_with_indicators": 788,
+    "zerop_plus_unig": 2841
   },
-  "benchmark0_official_6task": {
-    "Raw 12-lead beat (cosine kNN, 0 stats)": {
-      "superdiagnostic": {
-        "auroc": 0.8642,
-        "n_classes": 5,
-        "n_test": 2158
+  "validation_grids": {
+    "retrieval_reg": [
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1.0
+    ],
+    "retrieval_temp": [
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.16,
+      0.2,
+      0.3
+    ],
+    "logreg_C": [
+      0.0001,
+      0.0003,
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "csls_k": 20,
+    "clip": 6.0
+  },
+  "benchmark1_head_to_head": {
+    "all_aligned": {
+      "retrieval": {
+        "median_beat": {
+          "superdiagnostic": {
+            "auroc": 0.8754,
+            "auprc": 0.7096,
+            "val_auroc": 0.8847,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.5,
+            "temp": 0.12
+          },
+          "subdiagnostic": {
+            "auroc": 0.9003,
+            "auprc": 0.3944,
+            "val_auroc": 0.8995,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "diagnostic": {
+            "auroc": 0.8649,
+            "auprc": 0.2581,
+            "val_auroc": 0.9117,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "form": {
+            "auroc": 0.7904,
+            "auprc": 0.2217,
+            "val_auroc": 0.7688,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.5,
+            "temp": 0.12
+          },
+          "rhythm": {
+            "auroc": 0.874,
+            "auprc": 0.4262,
+            "val_auroc": 0.9049,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.06
+          },
+          "all": {
+            "auroc": 0.8579,
+            "auprc": 0.2518,
+            "val_auroc": 0.8819,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.1
+          }
+        },
+        "beat_retaining_waveform": {
+          "superdiagnostic": {
+            "auroc": 0.8944,
+            "auprc": 0.744,
+            "val_auroc": 0.901,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.5,
+            "temp": 0.12
+          },
+          "subdiagnostic": {
+            "auroc": 0.9107,
+            "auprc": 0.4163,
+            "val_auroc": 0.9149,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "diagnostic": {
+            "auroc": 0.9057,
+            "auprc": 0.2803,
+            "val_auroc": 0.922,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.12
+          },
+          "form": {
+            "auroc": 0.8582,
+            "auprc": 0.2927,
+            "val_auroc": 0.8274,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 1.0,
+            "temp": 0.08
+          },
+          "rhythm": {
+            "auroc": 0.9506,
+            "auprc": 0.503,
+            "val_auroc": 0.96,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.06
+          },
+          "all": {
+            "auroc": 0.9074,
+            "auprc": 0.2953,
+            "val_auroc": 0.9122,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.1
+          }
+        },
+        "ecgdeli": {
+          "superdiagnostic": {
+            "auroc": 0.8794,
+            "auprc": 0.7214,
+            "val_auroc": 0.8897,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.12
+          },
+          "subdiagnostic": {
+            "auroc": 0.9085,
+            "auprc": 0.3975,
+            "val_auroc": 0.9081,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 0.5,
+            "temp": 0.16
+          },
+          "diagnostic": {
+            "auroc": 0.9087,
+            "auprc": 0.2697,
+            "val_auroc": 0.9188,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.16
+          },
+          "form": {
+            "auroc": 0.7964,
+            "auprc": 0.26,
+            "val_auroc": 0.7937,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.1,
+            "temp": 0.12
+          },
+          "rhythm": {
+            "auroc": 0.9398,
+            "auprc": 0.4965,
+            "val_auroc": 0.9553,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 0.05,
+            "temp": 0.1
+          },
+          "all": {
+            "auroc": 0.8929,
+            "auprc": 0.272,
+            "val_auroc": 0.9008,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 0.5,
+            "temp": 0.16
+          }
+        },
+        "unig": {
+          "superdiagnostic": {
+            "auroc": 0.9065,
+            "auprc": 0.7766,
+            "val_auroc": 0.91,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.3
+          },
+          "subdiagnostic": {
+            "auroc": 0.9265,
+            "auprc": 0.454,
+            "val_auroc": 0.9299,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.3
+          },
+          "diagnostic": {
+            "auroc": 0.9272,
+            "auprc": 0.3257,
+            "val_auroc": 0.938,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.2
+          },
+          "form": {
+            "auroc": 0.8269,
+            "auprc": 0.2712,
+            "val_auroc": 0.8081,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.05,
+            "temp": 0.16
+          },
+          "rhythm": {
+            "auroc": 0.9225,
+            "auprc": 0.446,
+            "val_auroc": 0.9118,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 0.05,
+            "temp": 0.2
+          },
+          "all": {
+            "auroc": 0.9091,
+            "auprc": 0.299,
+            "val_auroc": 0.9054,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.3
+          }
+        },
+        "12sl": {
+          "superdiagnostic": {
+            "auroc": 0.9067,
+            "auprc": 0.7682,
+            "val_auroc": 0.9113,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.3
+          },
+          "subdiagnostic": {
+            "auroc": 0.9258,
+            "auprc": 0.4391,
+            "val_auroc": 0.9283,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.3
+          },
+          "diagnostic": {
+            "auroc": 0.931,
+            "auprc": 0.3274,
+            "val_auroc": 0.9395,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.3
+          },
+          "form": {
+            "auroc": 0.837,
+            "auprc": 0.2417,
+            "val_auroc": 0.7949,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.2,
+            "temp": 0.16
+          },
+          "rhythm": {
+            "auroc": 0.8622,
+            "auprc": 0.3956,
+            "val_auroc": 0.8379,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.3
+          },
+          "all": {
+            "auroc": 0.9033,
+            "auprc": 0.293,
+            "val_auroc": 0.893,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.3
+          }
+        },
+        "zerop_ecg": {
+          "superdiagnostic": {
+            "auroc": 0.9187,
+            "auprc": 0.795,
+            "val_auroc": 0.927,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.12
+          },
+          "subdiagnostic": {
+            "auroc": 0.9327,
+            "auprc": 0.4562,
+            "val_auroc": 0.9347,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "diagnostic": {
+            "auroc": 0.9298,
+            "auprc": 0.3217,
+            "val_auroc": 0.9411,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "form": {
+            "auroc": 0.8809,
+            "auprc": 0.3322,
+            "val_auroc": 0.8513,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.2,
+            "temp": 0.1
+          },
+          "rhythm": {
+            "auroc": 0.9504,
+            "auprc": 0.5775,
+            "val_auroc": 0.9737,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.16
+          },
+          "all": {
+            "auroc": 0.9298,
+            "auprc": 0.3303,
+            "val_auroc": 0.9309,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.1
+          }
+        },
+        "zerop_plus_unig": {
+          "superdiagnostic": {
+            "auroc": 0.9201,
+            "auprc": 0.8041,
+            "val_auroc": 0.9275,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.16
+          },
+          "subdiagnostic": {
+            "auroc": 0.9354,
+            "auprc": 0.4924,
+            "val_auroc": 0.9374,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.12
+          },
+          "diagnostic": {
+            "auroc": 0.9369,
+            "auprc": 0.35,
+            "val_auroc": 0.9451,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.12
+          },
+          "form": {
+            "auroc": 0.885,
+            "auprc": 0.3319,
+            "val_auroc": 0.8608,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.2,
+            "temp": 0.1
+          },
+          "rhythm": {
+            "auroc": 0.9545,
+            "auprc": 0.5841,
+            "val_auroc": 0.9783,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.16
+          },
+          "all": {
+            "auroc": 0.9354,
+            "auprc": 0.3515,
+            "val_auroc": 0.9356,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.12
+          }
+        }
       },
-      "subdiagnostic": {
-        "auroc": 0.8266,
-        "n_classes": 23,
-        "n_test": 2158
-      },
-      "diagnostic": {
-        "auroc": 0.7519,
-        "n_classes": 44,
-        "n_test": 2158
-      },
-      "form": {
-        "auroc": 0.682,
-        "n_classes": 19,
-        "n_test": 880
-      },
-      "rhythm": {
-        "auroc": 0.7169,
-        "n_classes": 12,
-        "n_test": 2098
-      },
-      "all": {
-        "auroc": 0.7296,
-        "n_classes": 71,
-        "n_test": 2198
+      "logreg": {
+        "median_beat": {
+          "superdiagnostic": {
+            "auroc": 0.867,
+            "auprc": 0.701,
+            "val_auroc": 0.8786,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "subdiagnostic": {
+            "auroc": 0.8752,
+            "auprc": 0.3885,
+            "val_auroc": 0.8946,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.1
+          },
+          "diagnostic": {
+            "auroc": 0.8447,
+            "auprc": 0.2723,
+            "val_auroc": 0.9018,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.7829,
+            "auprc": 0.1904,
+            "val_auroc": 0.7475,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.001
+          },
+          "rhythm": {
+            "auroc": 0.7707,
+            "auprc": 0.3566,
+            "val_auroc": 0.8189,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.003
+          },
+          "all": {
+            "auroc": 0.82,
+            "auprc": 0.2279,
+            "val_auroc": 0.857,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.001
+          }
+        },
+        "beat_retaining_waveform": {
+          "superdiagnostic": {
+            "auroc": 0.8903,
+            "auprc": 0.739,
+            "val_auroc": 0.9002,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "subdiagnostic": {
+            "auroc": 0.9103,
+            "auprc": 0.4242,
+            "val_auroc": 0.9139,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "diagnostic": {
+            "auroc": 0.8693,
+            "auprc": 0.2888,
+            "val_auroc": 0.919,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.839,
+            "auprc": 0.2828,
+            "val_auroc": 0.8069,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.003
+          },
+          "rhythm": {
+            "auroc": 0.8846,
+            "auprc": 0.4262,
+            "val_auroc": 0.9401,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.0001
+          },
+          "all": {
+            "auroc": 0.8723,
+            "auprc": 0.2926,
+            "val_auroc": 0.9027,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.003
+          }
+        },
+        "ecgdeli": {
+          "superdiagnostic": {
+            "auroc": 0.8734,
+            "auprc": 0.7121,
+            "val_auroc": 0.8838,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "subdiagnostic": {
+            "auroc": 0.9086,
+            "auprc": 0.4106,
+            "val_auroc": 0.902,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "diagnostic": {
+            "auroc": 0.8617,
+            "auprc": 0.2809,
+            "val_auroc": 0.8785,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "form": {
+            "auroc": 0.7922,
+            "auprc": 0.2489,
+            "val_auroc": 0.7787,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.1
+          },
+          "rhythm": {
+            "auroc": 0.9343,
+            "auprc": 0.4926,
+            "val_auroc": 0.9621,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.01
+          },
+          "all": {
+            "auroc": 0.8746,
+            "auprc": 0.2736,
+            "val_auroc": 0.8843,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.01
+          }
+        },
+        "unig": {
+          "superdiagnostic": {
+            "auroc": 0.9126,
+            "auprc": 0.789,
+            "val_auroc": 0.9114,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "subdiagnostic": {
+            "auroc": 0.9287,
+            "auprc": 0.4937,
+            "val_auroc": 0.9319,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "diagnostic": {
+            "auroc": 0.9285,
+            "auprc": 0.3526,
+            "val_auroc": 0.9347,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.8237,
+            "auprc": 0.2593,
+            "val_auroc": 0.8038,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.003
+          },
+          "rhythm": {
+            "auroc": 0.8976,
+            "auprc": 0.4345,
+            "val_auroc": 0.9092,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.003
+          },
+          "all": {
+            "auroc": 0.9015,
+            "auprc": 0.3131,
+            "val_auroc": 0.8989,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.003
+          }
+        },
+        "12sl": {
+          "superdiagnostic": {
+            "auroc": 0.9118,
+            "auprc": 0.7831,
+            "val_auroc": 0.9134,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "subdiagnostic": {
+            "auroc": 0.9305,
+            "auprc": 0.4651,
+            "val_auroc": 0.9258,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "diagnostic": {
+            "auroc": 0.9305,
+            "auprc": 0.3333,
+            "val_auroc": 0.9299,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.8205,
+            "auprc": 0.2393,
+            "val_auroc": 0.8015,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.001
+          },
+          "rhythm": {
+            "auroc": 0.854,
+            "auprc": 0.4107,
+            "val_auroc": 0.8497,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.01
+          },
+          "all": {
+            "auroc": 0.8894,
+            "auprc": 0.2951,
+            "val_auroc": 0.8893,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.01
+          }
+        },
+        "zerop_ecg": {
+          "superdiagnostic": {
+            "auroc": 0.9193,
+            "auprc": 0.8025,
+            "val_auroc": 0.9238,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "subdiagnostic": {
+            "auroc": 0.9337,
+            "auprc": 0.4823,
+            "val_auroc": 0.94,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "diagnostic": {
+            "auroc": 0.9242,
+            "auprc": 0.3402,
+            "val_auroc": 0.9395,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.8626,
+            "auprc": 0.2994,
+            "val_auroc": 0.8378,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.0003
+          },
+          "rhythm": {
+            "auroc": 0.9577,
+            "auprc": 0.5216,
+            "val_auroc": 0.977,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.001
+          },
+          "all": {
+            "auroc": 0.9216,
+            "auprc": 0.3296,
+            "val_auroc": 0.9266,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.001
+          }
+        },
+        "zerop_plus_unig": {
+          "superdiagnostic": {
+            "auroc": 0.9214,
+            "auprc": 0.8074,
+            "val_auroc": 0.9254,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "subdiagnostic": {
+            "auroc": 0.9381,
+            "auprc": 0.5097,
+            "val_auroc": 0.9421,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "diagnostic": {
+            "auroc": 0.9273,
+            "auprc": 0.3624,
+            "val_auroc": 0.9429,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "form": {
+            "auroc": 0.8692,
+            "auprc": 0.31,
+            "val_auroc": 0.8419,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.0003
+          },
+          "rhythm": {
+            "auroc": 0.9592,
+            "auprc": 0.5219,
+            "val_auroc": 0.9794,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.001
+          },
+          "all": {
+            "auroc": 0.9267,
+            "auprc": 0.3489,
+            "val_auroc": 0.9334,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.001
+          }
+        }
       }
     },
-    "Raw 12-lead beat (unsup ZCA + CSLS + LLR)": {
-      "superdiagnostic": {
-        "auroc": 0.8751,
-        "n_classes": 5,
-        "n_test": 2158
+    "complete_case": {
+      "retrieval": {
+        "median_beat": {
+          "superdiagnostic": {
+            "auroc": 0.8754,
+            "auprc": 0.7095,
+            "val_auroc": 0.8847,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.5,
+            "temp": 0.12
+          },
+          "subdiagnostic": {
+            "auroc": 0.9003,
+            "auprc": 0.3945,
+            "val_auroc": 0.8995,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "diagnostic": {
+            "auroc": 0.8649,
+            "auprc": 0.2582,
+            "val_auroc": 0.9117,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "form": {
+            "auroc": 0.7904,
+            "auprc": 0.2218,
+            "val_auroc": 0.7689,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.5,
+            "temp": 0.12
+          },
+          "rhythm": {
+            "auroc": 0.874,
+            "auprc": 0.4262,
+            "val_auroc": 0.9048,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.06
+          },
+          "all": {
+            "auroc": 0.8578,
+            "auprc": 0.2517,
+            "val_auroc": 0.8819,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.1
+          }
+        },
+        "beat_retaining_waveform": {
+          "superdiagnostic": {
+            "auroc": 0.8944,
+            "auprc": 0.744,
+            "val_auroc": 0.901,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.5,
+            "temp": 0.12
+          },
+          "subdiagnostic": {
+            "auroc": 0.9101,
+            "auprc": 0.4188,
+            "val_auroc": 0.915,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.12
+          },
+          "diagnostic": {
+            "auroc": 0.9056,
+            "auprc": 0.2803,
+            "val_auroc": 0.922,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.12
+          },
+          "form": {
+            "auroc": 0.8583,
+            "auprc": 0.2926,
+            "val_auroc": 0.8274,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 1.0,
+            "temp": 0.08
+          },
+          "rhythm": {
+            "auroc": 0.9505,
+            "auprc": 0.503,
+            "val_auroc": 0.96,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.06
+          },
+          "all": {
+            "auroc": 0.9074,
+            "auprc": 0.2954,
+            "val_auroc": 0.9122,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.1
+          }
+        },
+        "ecgdeli": {
+          "superdiagnostic": {
+            "auroc": 0.8794,
+            "auprc": 0.7214,
+            "val_auroc": 0.8897,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.12
+          },
+          "subdiagnostic": {
+            "auroc": 0.9086,
+            "auprc": 0.3975,
+            "val_auroc": 0.908,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 0.5,
+            "temp": 0.16
+          },
+          "diagnostic": {
+            "auroc": 0.9087,
+            "auprc": 0.2697,
+            "val_auroc": 0.9188,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.16
+          },
+          "form": {
+            "auroc": 0.7963,
+            "auprc": 0.2601,
+            "val_auroc": 0.7937,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.1,
+            "temp": 0.12
+          },
+          "rhythm": {
+            "auroc": 0.9399,
+            "auprc": 0.4962,
+            "val_auroc": 0.9553,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 0.05,
+            "temp": 0.1
+          },
+          "all": {
+            "auroc": 0.8925,
+            "auprc": 0.2718,
+            "val_auroc": 0.9008,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 0.5,
+            "temp": 0.2
+          }
+        },
+        "unig": {
+          "superdiagnostic": {
+            "auroc": 0.9065,
+            "auprc": 0.7766,
+            "val_auroc": 0.91,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.3
+          },
+          "subdiagnostic": {
+            "auroc": 0.9265,
+            "auprc": 0.454,
+            "val_auroc": 0.9299,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.3
+          },
+          "diagnostic": {
+            "auroc": 0.9272,
+            "auprc": 0.3257,
+            "val_auroc": 0.938,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.2
+          },
+          "form": {
+            "auroc": 0.8278,
+            "auprc": 0.2722,
+            "val_auroc": 0.8081,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.05,
+            "temp": 0.2
+          },
+          "rhythm": {
+            "auroc": 0.9224,
+            "auprc": 0.4459,
+            "val_auroc": 0.9117,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 0.05,
+            "temp": 0.2
+          },
+          "all": {
+            "auroc": 0.9091,
+            "auprc": 0.2989,
+            "val_auroc": 0.9054,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.3
+          }
+        },
+        "12sl": {
+          "superdiagnostic": {
+            "auroc": 0.9067,
+            "auprc": 0.7684,
+            "val_auroc": 0.9113,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.3
+          },
+          "subdiagnostic": {
+            "auroc": 0.9259,
+            "auprc": 0.4391,
+            "val_auroc": 0.9283,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.3
+          },
+          "diagnostic": {
+            "auroc": 0.9311,
+            "auprc": 0.3274,
+            "val_auroc": 0.9395,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.3
+          },
+          "form": {
+            "auroc": 0.8376,
+            "auprc": 0.2477,
+            "val_auroc": 0.795,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.2,
+            "temp": 0.2
+          },
+          "rhythm": {
+            "auroc": 0.8622,
+            "auprc": 0.396,
+            "val_auroc": 0.8381,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.3
+          },
+          "all": {
+            "auroc": 0.9034,
+            "auprc": 0.2931,
+            "val_auroc": 0.893,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.3
+          }
+        },
+        "zerop_ecg": {
+          "superdiagnostic": {
+            "auroc": 0.9187,
+            "auprc": 0.795,
+            "val_auroc": 0.927,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.12
+          },
+          "subdiagnostic": {
+            "auroc": 0.9327,
+            "auprc": 0.4561,
+            "val_auroc": 0.9347,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "diagnostic": {
+            "auroc": 0.9298,
+            "auprc": 0.3216,
+            "val_auroc": 0.9411,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.1
+          },
+          "form": {
+            "auroc": 0.8808,
+            "auprc": 0.3319,
+            "val_auroc": 0.8514,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.2,
+            "temp": 0.1
+          },
+          "rhythm": {
+            "auroc": 0.9504,
+            "auprc": 0.5775,
+            "val_auroc": 0.9736,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.16
+          },
+          "all": {
+            "auroc": 0.9298,
+            "auprc": 0.3302,
+            "val_auroc": 0.9309,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.1
+          }
+        },
+        "zerop_plus_unig": {
+          "superdiagnostic": {
+            "auroc": 0.9201,
+            "auprc": 0.8041,
+            "val_auroc": 0.9275,
+            "n_classes": 5,
+            "n_test": 2158,
+            "reg": 0.05,
+            "temp": 0.16
+          },
+          "subdiagnostic": {
+            "auroc": 0.9353,
+            "auprc": 0.4924,
+            "val_auroc": 0.9375,
+            "n_classes": 23,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.12
+          },
+          "diagnostic": {
+            "auroc": 0.9369,
+            "auprc": 0.3501,
+            "val_auroc": 0.9451,
+            "n_classes": 44,
+            "n_test": 2158,
+            "reg": 1.0,
+            "temp": 0.12
+          },
+          "form": {
+            "auroc": 0.8849,
+            "auprc": 0.3317,
+            "val_auroc": 0.8608,
+            "n_classes": 19,
+            "n_test": 880,
+            "reg": 0.2,
+            "temp": 0.1
+          },
+          "rhythm": {
+            "auroc": 0.9546,
+            "auprc": 0.5841,
+            "val_auroc": 0.9782,
+            "n_classes": 12,
+            "n_test": 2098,
+            "reg": 1.0,
+            "temp": 0.16
+          },
+          "all": {
+            "auroc": 0.9354,
+            "auprc": 0.3517,
+            "val_auroc": 0.9356,
+            "n_classes": 71,
+            "n_test": 2198,
+            "reg": 1.0,
+            "temp": 0.12
+          }
+        }
       },
-      "subdiagnostic": {
-        "auroc": 0.8915,
-        "n_classes": 23,
-        "n_test": 2158
-      },
-      "diagnostic": {
-        "auroc": 0.8545,
-        "n_classes": 44,
-        "n_test": 2158
-      },
-      "form": {
-        "auroc": 0.7831,
-        "n_classes": 19,
-        "n_test": 880
-      },
-      "rhythm": {
-        "auroc": 0.8829,
-        "n_classes": 12,
-        "n_test": 2098
-      },
-      "all": {
-        "auroc": 0.8485,
-        "n_classes": 71,
-        "n_test": 2198
-      }
-    },
-    "0p-ECG L0: Strict 0-corpus-stats (L2+LLR)": {
-      "superdiagnostic": {
-        "auroc": 0.8447,
-        "n_classes": 5,
-        "n_test": 2158
-      },
-      "subdiagnostic": {
-        "auroc": 0.8526,
-        "n_classes": 23,
-        "n_test": 2158
-      },
-      "diagnostic": {
-        "auroc": 0.8619,
-        "n_classes": 44,
-        "n_test": 2158
-      },
-      "form": {
-        "auroc": 0.7841,
-        "n_classes": 19,
-        "n_test": 880
-      },
-      "rhythm": {
-        "auroc": 0.9309,
-        "n_classes": 12,
-        "n_test": 2098
-      },
-      "all": {
-        "auroc": 0.8618,
-        "n_classes": 71,
-        "n_test": 2198
-      }
-    },
-    "0p-ECG L1: Unsup diagonal Z-score + LLR": {
-      "superdiagnostic": {
-        "auroc": 0.8994,
-        "n_classes": 5,
-        "n_test": 2158
-      },
-      "subdiagnostic": {
-        "auroc": 0.9115,
-        "n_classes": 23,
-        "n_test": 2158
-      },
-      "diagnostic": {
-        "auroc": 0.9049,
-        "n_classes": 44,
-        "n_test": 2158
-      },
-      "form": {
-        "auroc": 0.8446,
-        "n_classes": 19,
-        "n_test": 880
-      },
-      "rhythm": {
-        "auroc": 0.9435,
-        "n_classes": 12,
-        "n_test": 2098
-      },
-      "all": {
-        "auroc": 0.9052,
-        "n_classes": 71,
-        "n_test": 2198
-      }
-    },
-    "0p-ECG L2a: Single 2054D ZCA + CSLS + LLR": {
-      "superdiagnostic": {
-        "auroc": 0.918,
-        "ci90_half_width_1e3": 7,
-        "n_classes": 5,
-        "n_test": 2158
-      },
-      "subdiagnostic": {
-        "auroc": 0.9338,
-        "ci90_half_width_1e3": 8,
-        "n_classes": 23,
-        "n_test": 2158
-      },
-      "diagnostic": {
-        "auroc": 0.9341,
-        "ci90_half_width_1e3": 8,
-        "n_classes": 44,
-        "n_test": 2158
-      },
-      "form": {
-        "auroc": 0.8807,
-        "ci90_half_width_1e3": 12,
-        "n_classes": 19,
-        "n_test": 880
-      },
-      "rhythm": {
-        "auroc": 0.9448,
-        "ci90_half_width_1e3": 32,
-        "n_classes": 12,
-        "n_test": 2098
-      },
-      "all": {
-        "auroc": 0.9304,
-        "ci90_half_width_1e3": 7,
-        "n_classes": 71,
-        "n_test": 2198
-      }
-    },
-    "0p-ECG L2b: Dual Morph/Rhy ZCA + CSLS + LLR": {
-      "superdiagnostic": {
-        "auroc": 0.9163,
-        "ci90_half_width_1e3": 7,
-        "n_classes": 5,
-        "n_test": 2158
-      },
-      "subdiagnostic": {
-        "auroc": 0.933,
-        "ci90_half_width_1e3": 10,
-        "n_classes": 23,
-        "n_test": 2158
-      },
-      "diagnostic": {
-        "auroc": 0.9305,
-        "ci90_half_width_1e3": 8,
-        "n_classes": 44,
-        "n_test": 2158
-      },
-      "form": {
-        "auroc": 0.8829,
-        "ci90_half_width_1e3": 11,
-        "n_classes": 19,
-        "n_test": 880
-      },
-      "rhythm": {
-        "auroc": 0.9483,
-        "ci90_half_width_1e3": 31,
-        "n_classes": 12,
-        "n_test": 2098
-      },
-      "all": {
-        "auroc": 0.9295,
-        "ci90_half_width_1e3": 8,
-        "n_classes": 71,
-        "n_test": 2198
+      "logreg": {
+        "median_beat": {
+          "superdiagnostic": {
+            "auroc": 0.867,
+            "auprc": 0.7012,
+            "val_auroc": 0.8786,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "subdiagnostic": {
+            "auroc": 0.8756,
+            "auprc": 0.3883,
+            "val_auroc": 0.8956,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.03
+          },
+          "diagnostic": {
+            "auroc": 0.845,
+            "auprc": 0.2694,
+            "val_auroc": 0.9007,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.783,
+            "auprc": 0.1907,
+            "val_auroc": 0.7475,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.001
+          },
+          "rhythm": {
+            "auroc": 0.7697,
+            "auprc": 0.3658,
+            "val_auroc": 0.8201,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.001
+          },
+          "all": {
+            "auroc": 0.82,
+            "auprc": 0.228,
+            "val_auroc": 0.8568,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.001
+          }
+        },
+        "beat_retaining_waveform": {
+          "superdiagnostic": {
+            "auroc": 0.8903,
+            "auprc": 0.7389,
+            "val_auroc": 0.9002,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "subdiagnostic": {
+            "auroc": 0.9102,
+            "auprc": 0.4234,
+            "val_auroc": 0.9138,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "diagnostic": {
+            "auroc": 0.8734,
+            "auprc": 0.2891,
+            "val_auroc": 0.9191,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.8434,
+            "auprc": 0.2859,
+            "val_auroc": 0.8029,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.003
+          },
+          "rhythm": {
+            "auroc": 0.8851,
+            "auprc": 0.4995,
+            "val_auroc": 0.9442,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.003
+          },
+          "all": {
+            "auroc": 0.8719,
+            "auprc": 0.2907,
+            "val_auroc": 0.9005,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.003
+          }
+        },
+        "ecgdeli": {
+          "superdiagnostic": {
+            "auroc": 0.8733,
+            "auprc": 0.7121,
+            "val_auroc": 0.8838,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "subdiagnostic": {
+            "auroc": 0.908,
+            "auprc": 0.4104,
+            "val_auroc": 0.9022,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "diagnostic": {
+            "auroc": 0.86,
+            "auprc": 0.2808,
+            "val_auroc": 0.8777,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "form": {
+            "auroc": 0.7902,
+            "auprc": 0.2488,
+            "val_auroc": 0.7828,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.1
+          },
+          "rhythm": {
+            "auroc": 0.9341,
+            "auprc": 0.4946,
+            "val_auroc": 0.962,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.01
+          },
+          "all": {
+            "auroc": 0.8738,
+            "auprc": 0.2751,
+            "val_auroc": 0.8844,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.01
+          }
+        },
+        "unig": {
+          "superdiagnostic": {
+            "auroc": 0.9125,
+            "auprc": 0.7892,
+            "val_auroc": 0.9114,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "subdiagnostic": {
+            "auroc": 0.9287,
+            "auprc": 0.4951,
+            "val_auroc": 0.9319,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "diagnostic": {
+            "auroc": 0.9284,
+            "auprc": 0.3525,
+            "val_auroc": 0.9347,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.8236,
+            "auprc": 0.2591,
+            "val_auroc": 0.8038,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.003
+          },
+          "rhythm": {
+            "auroc": 0.8981,
+            "auprc": 0.4341,
+            "val_auroc": 0.9091,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.003
+          },
+          "all": {
+            "auroc": 0.9016,
+            "auprc": 0.3126,
+            "val_auroc": 0.899,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.003
+          }
+        },
+        "12sl": {
+          "superdiagnostic": {
+            "auroc": 0.9117,
+            "auprc": 0.7829,
+            "val_auroc": 0.913,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "subdiagnostic": {
+            "auroc": 0.93,
+            "auprc": 0.4645,
+            "val_auroc": 0.9259,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "diagnostic": {
+            "auroc": 0.9273,
+            "auprc": 0.3326,
+            "val_auroc": 0.9302,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.01
+          },
+          "form": {
+            "auroc": 0.8206,
+            "auprc": 0.2394,
+            "val_auroc": 0.8016,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.001
+          },
+          "rhythm": {
+            "auroc": 0.8499,
+            "auprc": 0.4139,
+            "val_auroc": 0.8494,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.003
+          },
+          "all": {
+            "auroc": 0.8923,
+            "auprc": 0.2941,
+            "val_auroc": 0.8892,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.01
+          }
+        },
+        "zerop_ecg": {
+          "superdiagnostic": {
+            "auroc": 0.9191,
+            "auprc": 0.8021,
+            "val_auroc": 0.9237,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "subdiagnostic": {
+            "auroc": 0.9334,
+            "auprc": 0.4836,
+            "val_auroc": 0.9396,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "diagnostic": {
+            "auroc": 0.9243,
+            "auprc": 0.3408,
+            "val_auroc": 0.9401,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "form": {
+            "auroc": 0.8626,
+            "auprc": 0.2993,
+            "val_auroc": 0.8377,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.0003
+          },
+          "rhythm": {
+            "auroc": 0.9579,
+            "auprc": 0.5208,
+            "val_auroc": 0.9767,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.001
+          },
+          "all": {
+            "auroc": 0.9216,
+            "auprc": 0.3297,
+            "val_auroc": 0.93,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.001
+          }
+        },
+        "zerop_plus_unig": {
+          "superdiagnostic": {
+            "auroc": 0.9214,
+            "auprc": 0.8071,
+            "val_auroc": 0.9253,
+            "n_classes": 5,
+            "n_test": 2158,
+            "C": 0.003
+          },
+          "subdiagnostic": {
+            "auroc": 0.9386,
+            "auprc": 0.5226,
+            "val_auroc": 0.9425,
+            "n_classes": 23,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "diagnostic": {
+            "auroc": 0.9282,
+            "auprc": 0.3696,
+            "val_auroc": 0.9436,
+            "n_classes": 44,
+            "n_test": 2158,
+            "C": 0.001
+          },
+          "form": {
+            "auroc": 0.8692,
+            "auprc": 0.3097,
+            "val_auroc": 0.8419,
+            "n_classes": 19,
+            "n_test": 880,
+            "C": 0.0003
+          },
+          "rhythm": {
+            "auroc": 0.9595,
+            "auprc": 0.5224,
+            "val_auroc": 0.9797,
+            "n_classes": 12,
+            "n_test": 2098,
+            "C": 0.001
+          },
+          "all": {
+            "auroc": 0.9264,
+            "auprc": 0.3511,
+            "val_auroc": 0.934,
+            "n_classes": 71,
+            "n_test": 2198,
+            "C": 0.001
+          }
+        }
       }
     }
   },
-  "benchmark1_superclass": {
-    "Raw 12-lead beat (cosine kNN, 0 stats)": {
-      "NORM": 0.9061,
-      "MI": 0.8433,
-      "STTC": 0.903,
-      "CD": 0.8495,
-      "HYP": 0.8095,
-      "mean_5_super": 0.8623,
-      "AFIB": 0.866,
-      "query_sec_2198": 0.364
+  "benchmark2_metric_ablation_ladder": {
+    "L0a_raw_cosine_csls0": {
+      "superdiagnostic": {
+        "auroc": 0.8207,
+        "auprc": 0.5843,
+        "val_auroc": 0.8287,
+        "n_classes": 5,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "subdiagnostic": {
+        "auroc": 0.858,
+        "auprc": 0.2708,
+        "val_auroc": 0.8471,
+        "n_classes": 23,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "diagnostic": {
+        "auroc": 0.8548,
+        "auprc": 0.1682,
+        "val_auroc": 0.8497,
+        "n_classes": 44,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "form": {
+        "auroc": 0.7763,
+        "auprc": 0.2086,
+        "val_auroc": 0.7448,
+        "n_classes": 19,
+        "n_test": 880,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "rhythm": {
+        "auroc": 0.8679,
+        "auprc": 0.296,
+        "val_auroc": 0.9019,
+        "n_classes": 12,
+        "n_test": 2098,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "all": {
+        "auroc": 0.8433,
+        "auprc": 0.1739,
+        "val_auroc": 0.8423,
+        "n_classes": 71,
+        "n_test": 2198,
+        "reg": 0.0,
+        "temp": 0.04
+      }
     },
-    "Raw 12-lead beat (unsup ZCA + CSLS + LLR)": {
-      "NORM": 0.9006,
-      "MI": 0.8419,
-      "STTC": 0.9006,
-      "CD": 0.8709,
-      "HYP": 0.855,
-      "mean_5_super": 0.8738,
-      "AFIB": 0.977,
-      "query_sec_2198": 0.48
+    "L0b_raw_cosine_plus_csls": {
+      "superdiagnostic": {
+        "auroc": 0.822,
+        "auprc": 0.5894,
+        "val_auroc": 0.8299,
+        "n_classes": 5,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "subdiagnostic": {
+        "auroc": 0.8589,
+        "auprc": 0.2767,
+        "val_auroc": 0.8468,
+        "n_classes": 23,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "diagnostic": {
+        "auroc": 0.8543,
+        "auprc": 0.1738,
+        "val_auroc": 0.8501,
+        "n_classes": 44,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "form": {
+        "auroc": 0.7798,
+        "auprc": 0.2113,
+        "val_auroc": 0.7485,
+        "n_classes": 19,
+        "n_test": 880,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "rhythm": {
+        "auroc": 0.8733,
+        "auprc": 0.303,
+        "val_auroc": 0.9013,
+        "n_classes": 12,
+        "n_test": 2098,
+        "reg": 0.0,
+        "temp": 0.04
+      },
+      "all": {
+        "auroc": 0.8455,
+        "auprc": 0.1783,
+        "val_auroc": 0.8434,
+        "n_classes": 71,
+        "n_test": 2198,
+        "reg": 0.0,
+        "temp": 0.04
+      }
     },
-    "0p-ECG: Intrinsic 3D VCG only (rot-inv)": {
-      "NORM": 0.9069,
-      "MI": 0.8157,
-      "STTC": 0.8941,
-      "CD": 0.851,
-      "HYP": 0.8696,
-      "mean_5_super": 0.8674,
-      "AFIB": 0.9777,
-      "query_sec_2198": 0.471
+    "L1_winsor_diag_zscore_plus_csls": {
+      "superdiagnostic": {
+        "auroc": 0.9003,
+        "auprc": 0.7595,
+        "val_auroc": 0.9107,
+        "n_classes": 5,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.06
+      },
+      "subdiagnostic": {
+        "auroc": 0.9116,
+        "auprc": 0.422,
+        "val_auroc": 0.9139,
+        "n_classes": 23,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.08
+      },
+      "diagnostic": {
+        "auroc": 0.9056,
+        "auprc": 0.2947,
+        "val_auroc": 0.9273,
+        "n_classes": 44,
+        "n_test": 2158,
+        "reg": 0.0,
+        "temp": 0.08
+      },
+      "form": {
+        "auroc": 0.8389,
+        "auprc": 0.2952,
+        "val_auroc": 0.8257,
+        "n_classes": 19,
+        "n_test": 880,
+        "reg": 0.0,
+        "temp": 0.08
+      },
+      "rhythm": {
+        "auroc": 0.9076,
+        "auprc": 0.4545,
+        "val_auroc": 0.9351,
+        "n_classes": 12,
+        "n_test": 2098,
+        "reg": 0.0,
+        "temp": 0.08
+      },
+      "all": {
+        "auroc": 0.8978,
+        "auprc": 0.2903,
+        "val_auroc": 0.9118,
+        "n_classes": 71,
+        "n_test": 2198,
+        "reg": 0.0,
+        "temp": 0.08
+      }
     },
-    "0p-ECG: Unified 2054D ZCA + CSLS + LLR": {
-      "NORM": 0.9363,
-      "MI": 0.9095,
-      "STTC": 0.9251,
-      "CD": 0.9166,
-      "HYP": 0.8962,
-      "mean_5_super": 0.9167,
-      "AFIB": 0.9825,
-      "query_sec_2198": 0.319
-    },
-    "0p-ECG: Dual Morph + Rhythm ZCA + CSLS + LLR": {
-      "NORM": 0.9345,
-      "MI": 0.9085,
-      "STTC": 0.9227,
-      "CD": 0.9139,
-      "HYP": 0.8944,
-      "mean_5_super": 0.9148,
-      "AFIB": 0.983,
-      "query_sec_2198": 0.526
+    "L2_zca_power_whiten_plus_csls": {
+      "superdiagnostic": {
+        "auroc": 0.9187,
+        "auprc": 0.795,
+        "val_auroc": 0.927,
+        "n_classes": 5,
+        "n_test": 2158,
+        "reg": 0.05,
+        "temp": 0.12
+      },
+      "subdiagnostic": {
+        "auroc": 0.9327,
+        "auprc": 0.4562,
+        "val_auroc": 0.9347,
+        "n_classes": 23,
+        "n_test": 2158,
+        "reg": 1.0,
+        "temp": 0.1
+      },
+      "diagnostic": {
+        "auroc": 0.9298,
+        "auprc": 0.3217,
+        "val_auroc": 0.9411,
+        "n_classes": 44,
+        "n_test": 2158,
+        "reg": 1.0,
+        "temp": 0.1
+      },
+      "form": {
+        "auroc": 0.8809,
+        "auprc": 0.3322,
+        "val_auroc": 0.8513,
+        "n_classes": 19,
+        "n_test": 880,
+        "reg": 0.2,
+        "temp": 0.1
+      },
+      "rhythm": {
+        "auroc": 0.9504,
+        "auprc": 0.5775,
+        "val_auroc": 0.9737,
+        "n_classes": 12,
+        "n_test": 2098,
+        "reg": 1.0,
+        "temp": 0.16
+      },
+      "all": {
+        "auroc": 0.9298,
+        "auprc": 0.3303,
+        "val_auroc": 0.9309,
+        "n_classes": 71,
+        "n_test": 2198,
+        "reg": 1.0,
+        "temp": 0.1
+      }
     }
   },
-  "benchmark2_rhythm": {
-    "classes": {
-      "AFIB": {
-        "n_test": 152,
-        "auroc": 0.983,
-        "auprc": 0.9329
+  "benchmark3_feature_ablations": {
+    "retrieval": {
+      "full_zerop_ecg": {
+        "superdiagnostic": {
+          "auroc": 0.9187,
+          "auprc": 0.795,
+          "val_auroc": 0.927,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.12
+        },
+        "subdiagnostic": {
+          "auroc": 0.9327,
+          "auprc": 0.4562,
+          "val_auroc": 0.9347,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.1
+        },
+        "diagnostic": {
+          "auroc": 0.9298,
+          "auprc": 0.3217,
+          "val_auroc": 0.9411,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.1
+        },
+        "form": {
+          "auroc": 0.8809,
+          "auprc": 0.3322,
+          "val_auroc": 0.8513,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.2,
+          "temp": 0.1
+        },
+        "rhythm": {
+          "auroc": 0.9504,
+          "auprc": 0.5775,
+          "val_auroc": 0.9737,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 1.0,
+          "temp": 0.16
+        },
+        "all": {
+          "auroc": 0.9298,
+          "auprc": 0.3303,
+          "val_auroc": 0.9309,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 1.0,
+          "temp": 0.1
+        }
       },
-      "AFLT": {
-        "n_test": 7,
-        "auroc": 0.8746,
-        "auprc": 0.5892
+      "only_intrinsic": {
+        "superdiagnostic": {
+          "auroc": 0.8712,
+          "auprc": 0.7009,
+          "val_auroc": 0.886,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.08
+        },
+        "subdiagnostic": {
+          "auroc": 0.8866,
+          "auprc": 0.3607,
+          "val_auroc": 0.881,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.08
+        },
+        "diagnostic": {
+          "auroc": 0.8625,
+          "auprc": 0.2212,
+          "val_auroc": 0.8614,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.12
+        },
+        "form": {
+          "auroc": 0.8098,
+          "auprc": 0.2232,
+          "val_auroc": 0.792,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.05,
+          "temp": 0.1
+        },
+        "rhythm": {
+          "auroc": 0.9109,
+          "auprc": 0.44,
+          "val_auroc": 0.9205,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.2,
+          "temp": 0.1
+        },
+        "all": {
+          "auroc": 0.8685,
+          "auprc": 0.2356,
+          "val_auroc": 0.8579,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 0.2,
+          "temp": 0.12
+        }
       },
-      "BIGU": {
-        "n_test": 8,
-        "auroc": 0.8779,
-        "auprc": 0.5002
+      "only_torso": {
+        "superdiagnostic": {
+          "auroc": 0.9164,
+          "auprc": 0.7865,
+          "val_auroc": 0.9264,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.12
+        },
+        "subdiagnostic": {
+          "auroc": 0.9319,
+          "auprc": 0.4552,
+          "val_auroc": 0.9321,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.12
+        },
+        "diagnostic": {
+          "auroc": 0.9282,
+          "auprc": 0.3136,
+          "val_auroc": 0.9404,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.12
+        },
+        "form": {
+          "auroc": 0.8363,
+          "auprc": 0.2643,
+          "val_auroc": 0.8152,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.5,
+          "temp": 0.12
+        },
+        "rhythm": {
+          "auroc": 0.8482,
+          "auprc": 0.3337,
+          "val_auroc": 0.8932,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.1,
+          "temp": 0.06
+        },
+        "all": {
+          "auroc": 0.9021,
+          "auprc": 0.286,
+          "val_auroc": 0.9076,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 1.0,
+          "temp": 0.12
+        }
       },
-      "PACE": {
-        "n_test": 28,
-        "auroc": 0.9735,
-        "auprc": 0.7947
+      "only_torso_phase_warped": {
+        "superdiagnostic": {
+          "auroc": 0.896,
+          "auprc": 0.7451,
+          "val_auroc": 0.9092,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.5,
+          "temp": 0.1
+        },
+        "subdiagnostic": {
+          "auroc": 0.9131,
+          "auprc": 0.4196,
+          "val_auroc": 0.9234,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.12
+        },
+        "diagnostic": {
+          "auroc": 0.8929,
+          "auprc": 0.2775,
+          "val_auroc": 0.9248,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.12
+        },
+        "form": {
+          "auroc": 0.7968,
+          "auprc": 0.2271,
+          "val_auroc": 0.7824,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.2,
+          "temp": 0.12
+        },
+        "rhythm": {
+          "auroc": 0.8281,
+          "auprc": 0.3426,
+          "val_auroc": 0.8914,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.05,
+          "temp": 0.08
+        },
+        "all": {
+          "auroc": 0.8698,
+          "auprc": 0.2551,
+          "val_auroc": 0.8907,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 1.0,
+          "temp": 0.12
+        }
       },
-      "PSVT": {
-        "n_test": 2,
-        "auroc": 0.9961,
-        "auprc": 0.2255
+      "only_torso_clinical": {
+        "superdiagnostic": {
+          "auroc": 0.9117,
+          "auprc": 0.7838,
+          "val_auroc": 0.9203,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.12
+        },
+        "subdiagnostic": {
+          "auroc": 0.9249,
+          "auprc": 0.4403,
+          "val_auroc": 0.9259,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 0.5,
+          "temp": 0.12
+        },
+        "diagnostic": {
+          "auroc": 0.9229,
+          "auprc": 0.312,
+          "val_auroc": 0.9344,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 0.5,
+          "temp": 0.16
+        },
+        "form": {
+          "auroc": 0.8256,
+          "auprc": 0.2384,
+          "val_auroc": 0.8116,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.2,
+          "temp": 0.2
+        },
+        "rhythm": {
+          "auroc": 0.8523,
+          "auprc": 0.3503,
+          "val_auroc": 0.8813,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.2,
+          "temp": 0.1
+        },
+        "all": {
+          "auroc": 0.8945,
+          "auprc": 0.2746,
+          "val_auroc": 0.9037,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 0.5,
+          "temp": 0.16
+        }
       },
-      "SARRH": {
-        "n_test": 77,
-        "auroc": 0.9381,
-        "auprc": 0.3904
+      "only_torso_spectral": {
+        "superdiagnostic": {
+          "auroc": 0.8403,
+          "auprc": 0.6474,
+          "val_auroc": 0.8564,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.2,
+          "temp": 0.08
+        },
+        "subdiagnostic": {
+          "auroc": 0.8498,
+          "auprc": 0.2997,
+          "val_auroc": 0.8433,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 0.2,
+          "temp": 0.12
+        },
+        "diagnostic": {
+          "auroc": 0.8147,
+          "auprc": 0.1807,
+          "val_auroc": 0.8219,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.12
+        },
+        "form": {
+          "auroc": 0.7274,
+          "auprc": 0.1626,
+          "val_auroc": 0.6717,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.05,
+          "temp": 0.12
+        },
+        "rhythm": {
+          "auroc": 0.6913,
+          "auprc": 0.1795,
+          "val_auroc": 0.7477,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 1.0,
+          "temp": 0.06
+        },
+        "all": {
+          "auroc": 0.7794,
+          "auprc": 0.1606,
+          "val_auroc": 0.7787,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 1.0,
+          "temp": 0.1
+        }
       },
-      "SBRAD": {
-        "n_test": 64,
-        "auroc": 0.9332,
-        "auprc": 0.5441
+      "only_atrial": {
+        "superdiagnostic": {
+          "auroc": 0.8186,
+          "auprc": 0.596,
+          "val_auroc": 0.8312,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.08
+        },
+        "subdiagnostic": {
+          "auroc": 0.8204,
+          "auprc": 0.2958,
+          "val_auroc": 0.8365,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.1
+        },
+        "diagnostic": {
+          "auroc": 0.7729,
+          "auprc": 0.1858,
+          "val_auroc": 0.817,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 0.2,
+          "temp": 0.16
+        },
+        "form": {
+          "auroc": 0.7586,
+          "auprc": 0.2211,
+          "val_auroc": 0.7455,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.2,
+          "temp": 0.1
+        },
+        "rhythm": {
+          "auroc": 0.927,
+          "auprc": 0.4791,
+          "val_auroc": 0.9488,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.2,
+          "temp": 0.1
+        },
+        "all": {
+          "auroc": 0.8013,
+          "auprc": 0.2138,
+          "val_auroc": 0.8286,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 0.2,
+          "temp": 0.12
+        }
       },
-      "SR": {
-        "n_test": 1674,
-        "auroc": 0.9,
-        "auprc": 0.9548
+      "only_rhythm": {
+        "superdiagnostic": {
+          "auroc": 0.7522,
+          "auprc": 0.4998,
+          "val_auroc": 0.7603,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.16
+        },
+        "subdiagnostic": {
+          "auroc": 0.7792,
+          "auprc": 0.2158,
+          "val_auroc": 0.8027,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.3
+        },
+        "diagnostic": {
+          "auroc": 0.7333,
+          "auprc": 0.1254,
+          "val_auroc": 0.7665,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.3
+        },
+        "form": {
+          "auroc": 0.6949,
+          "auprc": 0.1974,
+          "val_auroc": 0.6936,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.1,
+          "temp": 0.2
+        },
+        "rhythm": {
+          "auroc": 0.9318,
+          "auprc": 0.5013,
+          "val_auroc": 0.9456,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.05,
+          "temp": 0.12
+        },
+        "all": {
+          "auroc": 0.7613,
+          "auprc": 0.1778,
+          "val_auroc": 0.7872,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 0.05,
+          "temp": 0.2
+        }
       },
-      "STACH": {
-        "n_test": 82,
-        "auroc": 0.9908,
-        "auprc": 0.8368
+      "minus_intrinsic": {
+        "superdiagnostic": {
+          "auroc": 0.9186,
+          "auprc": 0.7919,
+          "val_auroc": 0.9271,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.12
+        },
+        "subdiagnostic": {
+          "auroc": 0.933,
+          "auprc": 0.4505,
+          "val_auroc": 0.9364,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.1
+        },
+        "diagnostic": {
+          "auroc": 0.9331,
+          "auprc": 0.3262,
+          "val_auroc": 0.9436,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.12
+        },
+        "form": {
+          "auroc": 0.8719,
+          "auprc": 0.3336,
+          "val_auroc": 0.8425,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 1.0,
+          "temp": 0.2
+        },
+        "rhythm": {
+          "auroc": 0.9496,
+          "auprc": 0.5689,
+          "val_auroc": 0.9756,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.5,
+          "temp": 0.16
+        },
+        "all": {
+          "auroc": 0.9293,
+          "auprc": 0.3313,
+          "val_auroc": 0.9318,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 1.0,
+          "temp": 0.12
+        }
       },
-      "SVARR": {
-        "n_test": 14,
-        "auroc": 0.8739,
-        "auprc": 0.0323
+      "minus_torso": {
+        "superdiagnostic": {
+          "auroc": 0.8826,
+          "auprc": 0.7227,
+          "val_auroc": 0.894,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.08
+        },
+        "subdiagnostic": {
+          "auroc": 0.8898,
+          "auprc": 0.3923,
+          "val_auroc": 0.9007,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 0.2,
+          "temp": 0.1
+        },
+        "diagnostic": {
+          "auroc": 0.8628,
+          "auprc": 0.2553,
+          "val_auroc": 0.8824,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 0.5,
+          "temp": 0.1
+        },
+        "form": {
+          "auroc": 0.8158,
+          "auprc": 0.2639,
+          "val_auroc": 0.8124,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.1,
+          "temp": 0.06
+        },
+        "rhythm": {
+          "auroc": 0.9493,
+          "auprc": 0.5876,
+          "val_auroc": 0.9714,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.5,
+          "temp": 0.16
+        },
+        "all": {
+          "auroc": 0.8784,
+          "auprc": 0.2837,
+          "val_auroc": 0.8856,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 0.5,
+          "temp": 0.1
+        }
       },
-      "SVTAC": {
-        "n_test": 3,
-        "auroc": 0.9973,
-        "auprc": 0.2685
+      "minus_atrial": {
+        "superdiagnostic": {
+          "auroc": 0.9178,
+          "auprc": 0.7937,
+          "val_auroc": 0.9267,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.12
+        },
+        "subdiagnostic": {
+          "auroc": 0.931,
+          "auprc": 0.4531,
+          "val_auroc": 0.932,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.1
+        },
+        "diagnostic": {
+          "auroc": 0.9338,
+          "auprc": 0.3212,
+          "val_auroc": 0.939,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.12
+        },
+        "form": {
+          "auroc": 0.8831,
+          "auprc": 0.3329,
+          "val_auroc": 0.8513,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.2,
+          "temp": 0.1
+        },
+        "rhythm": {
+          "auroc": 0.9553,
+          "auprc": 0.5537,
+          "val_auroc": 0.9691,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 1.0,
+          "temp": 0.16
+        },
+        "all": {
+          "auroc": 0.9329,
+          "auprc": 0.3296,
+          "val_auroc": 0.9289,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 1.0,
+          "temp": 0.12
+        }
       },
-      "TRIGU": {
-        "n_test": 2,
-        "auroc": 0.9879,
-        "auprc": 0.1442
+      "minus_rhythm": {
+        "superdiagnostic": {
+          "auroc": 0.9184,
+          "auprc": 0.794,
+          "val_auroc": 0.9272,
+          "n_classes": 5,
+          "n_test": 2158,
+          "reg": 0.05,
+          "temp": 0.12
+        },
+        "subdiagnostic": {
+          "auroc": 0.9311,
+          "auprc": 0.4474,
+          "val_auroc": 0.9328,
+          "n_classes": 23,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.08
+        },
+        "diagnostic": {
+          "auroc": 0.9298,
+          "auprc": 0.3199,
+          "val_auroc": 0.9401,
+          "n_classes": 44,
+          "n_test": 2158,
+          "reg": 1.0,
+          "temp": 0.1
+        },
+        "form": {
+          "auroc": 0.8749,
+          "auprc": 0.3119,
+          "val_auroc": 0.8494,
+          "n_classes": 19,
+          "n_test": 880,
+          "reg": 0.1,
+          "temp": 0.08
+        },
+        "rhythm": {
+          "auroc": 0.9249,
+          "auprc": 0.527,
+          "val_auroc": 0.9553,
+          "n_classes": 12,
+          "n_test": 2098,
+          "reg": 0.5,
+          "temp": 0.16
+        },
+        "all": {
+          "auroc": 0.925,
+          "auprc": 0.3185,
+          "val_auroc": 0.9261,
+          "n_classes": 71,
+          "n_test": 2198,
+          "reg": 1.0,
+          "temp": 0.1
+        }
       }
     },
-    "macro_auroc_all12": 0.9439,
-    "macro_auroc_core7": 0.9419,
-    "ectopy_form_codes": {
-      "PVC": {
-        "n_test": 114,
-        "auroc": 0.9939,
-        "auprc": 0.8553
+    "logreg": {
+      "full_zerop_ecg": {
+        "superdiagnostic": {
+          "auroc": 0.9193,
+          "auprc": 0.8025,
+          "val_auroc": 0.9238,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "subdiagnostic": {
+          "auroc": 0.9337,
+          "auprc": 0.4823,
+          "val_auroc": 0.94,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.001
+        },
+        "diagnostic": {
+          "auroc": 0.9242,
+          "auprc": 0.3402,
+          "val_auroc": 0.9395,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "form": {
+          "auroc": 0.8626,
+          "auprc": 0.2994,
+          "val_auroc": 0.8378,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.0003
+        },
+        "rhythm": {
+          "auroc": 0.9577,
+          "auprc": 0.5216,
+          "val_auroc": 0.977,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.001
+        },
+        "all": {
+          "auroc": 0.9216,
+          "auprc": 0.3296,
+          "val_auroc": 0.9266,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.001
+        }
       },
-      "PAC": {
-        "n_test": 40,
-        "auroc": 0.9765,
-        "auprc": 0.4279
+      "only_intrinsic": {
+        "superdiagnostic": {
+          "auroc": 0.8654,
+          "auprc": 0.6943,
+          "val_auroc": 0.8801,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.1
+        },
+        "subdiagnostic": {
+          "auroc": 0.8733,
+          "auprc": 0.3548,
+          "val_auroc": 0.8822,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.01
+        },
+        "diagnostic": {
+          "auroc": 0.8456,
+          "auprc": 0.2077,
+          "val_auroc": 0.85,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "form": {
+          "auroc": 0.8012,
+          "auprc": 0.2173,
+          "val_auroc": 0.7708,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.03
+        },
+        "rhythm": {
+          "auroc": 0.9097,
+          "auprc": 0.4088,
+          "val_auroc": 0.9192,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.03
+        },
+        "all": {
+          "auroc": 0.842,
+          "auprc": 0.2221,
+          "val_auroc": 0.8493,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.01
+        }
+      },
+      "only_torso": {
+        "superdiagnostic": {
+          "auroc": 0.9176,
+          "auprc": 0.7981,
+          "val_auroc": 0.9233,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "subdiagnostic": {
+          "auroc": 0.9331,
+          "auprc": 0.4835,
+          "val_auroc": 0.9396,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "diagnostic": {
+          "auroc": 0.9233,
+          "auprc": 0.3356,
+          "val_auroc": 0.9368,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "form": {
+          "auroc": 0.8274,
+          "auprc": 0.2494,
+          "val_auroc": 0.8131,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.003
+        },
+        "rhythm": {
+          "auroc": 0.8446,
+          "auprc": 0.3927,
+          "val_auroc": 0.8767,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.003
+        },
+        "all": {
+          "auroc": 0.8859,
+          "auprc": 0.2847,
+          "val_auroc": 0.9018,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.001
+        }
+      },
+      "only_torso_phase_warped": {
+        "superdiagnostic": {
+          "auroc": 0.8919,
+          "auprc": 0.7394,
+          "val_auroc": 0.8989,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "subdiagnostic": {
+          "auroc": 0.9066,
+          "auprc": 0.4285,
+          "val_auroc": 0.9229,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.01
+        },
+        "diagnostic": {
+          "auroc": 0.8921,
+          "auprc": 0.2873,
+          "val_auroc": 0.9167,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.03
+        },
+        "form": {
+          "auroc": 0.7998,
+          "auprc": 0.2088,
+          "val_auroc": 0.7854,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.003
+        },
+        "rhythm": {
+          "auroc": 0.7735,
+          "auprc": 0.3315,
+          "val_auroc": 0.8451,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.003
+        },
+        "all": {
+          "auroc": 0.8515,
+          "auprc": 0.252,
+          "val_auroc": 0.8718,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.01
+        }
+      },
+      "only_torso_clinical": {
+        "superdiagnostic": {
+          "auroc": 0.9153,
+          "auprc": 0.799,
+          "val_auroc": 0.9214,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.03
+        },
+        "subdiagnostic": {
+          "auroc": 0.9237,
+          "auprc": 0.4511,
+          "val_auroc": 0.9267,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "diagnostic": {
+          "auroc": 0.9114,
+          "auprc": 0.3291,
+          "val_auroc": 0.924,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.01
+        },
+        "form": {
+          "auroc": 0.8212,
+          "auprc": 0.2371,
+          "val_auroc": 0.8136,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.01
+        },
+        "rhythm": {
+          "auroc": 0.8441,
+          "auprc": 0.354,
+          "val_auroc": 0.865,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.01
+        },
+        "all": {
+          "auroc": 0.8813,
+          "auprc": 0.2894,
+          "val_auroc": 0.8962,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.01
+        }
+      },
+      "only_torso_spectral": {
+        "superdiagnostic": {
+          "auroc": 0.8125,
+          "auprc": 0.6174,
+          "val_auroc": 0.8257,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.1
+        },
+        "subdiagnostic": {
+          "auroc": 0.8139,
+          "auprc": 0.2763,
+          "val_auroc": 0.8122,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.1
+        },
+        "diagnostic": {
+          "auroc": 0.7737,
+          "auprc": 0.1705,
+          "val_auroc": 0.7852,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.1
+        },
+        "form": {
+          "auroc": 0.673,
+          "auprc": 0.1568,
+          "val_auroc": 0.6638,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.03
+        },
+        "rhythm": {
+          "auroc": 0.7188,
+          "auprc": 0.1821,
+          "val_auroc": 0.7156,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.1
+        },
+        "all": {
+          "auroc": 0.7571,
+          "auprc": 0.1473,
+          "val_auroc": 0.7512,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.3
+        }
+      },
+      "only_atrial": {
+        "superdiagnostic": {
+          "auroc": 0.8045,
+          "auprc": 0.5788,
+          "val_auroc": 0.8139,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.03
+        },
+        "subdiagnostic": {
+          "auroc": 0.787,
+          "auprc": 0.2683,
+          "val_auroc": 0.819,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.1
+        },
+        "diagnostic": {
+          "auroc": 0.7302,
+          "auprc": 0.1705,
+          "val_auroc": 0.7915,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.3
+        },
+        "form": {
+          "auroc": 0.7452,
+          "auprc": 0.203,
+          "val_auroc": 0.7365,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.3
+        },
+        "rhythm": {
+          "auroc": 0.9146,
+          "auprc": 0.4568,
+          "val_auroc": 0.946,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.03
+        },
+        "all": {
+          "auroc": 0.79,
+          "auprc": 0.1929,
+          "val_auroc": 0.8068,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.1
+        }
+      },
+      "only_rhythm": {
+        "superdiagnostic": {
+          "auroc": 0.7494,
+          "auprc": 0.4998,
+          "val_auroc": 0.7555,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.1
+        },
+        "subdiagnostic": {
+          "auroc": 0.7761,
+          "auprc": 0.2321,
+          "val_auroc": 0.7817,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.3
+        },
+        "diagnostic": {
+          "auroc": 0.7294,
+          "auprc": 0.1278,
+          "val_auroc": 0.7369,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.03
+        },
+        "form": {
+          "auroc": 0.7031,
+          "auprc": 0.2048,
+          "val_auroc": 0.6802,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.03
+        },
+        "rhythm": {
+          "auroc": 0.9322,
+          "auprc": 0.4788,
+          "val_auroc": 0.9357,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.03
+        },
+        "all": {
+          "auroc": 0.7511,
+          "auprc": 0.1778,
+          "val_auroc": 0.7609,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.1
+        }
+      },
+      "minus_intrinsic": {
+        "superdiagnostic": {
+          "auroc": 0.9186,
+          "auprc": 0.7989,
+          "val_auroc": 0.9238,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "subdiagnostic": {
+          "auroc": 0.9363,
+          "auprc": 0.4849,
+          "val_auroc": 0.9405,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "diagnostic": {
+          "auroc": 0.9211,
+          "auprc": 0.3336,
+          "val_auroc": 0.9371,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "form": {
+          "auroc": 0.8614,
+          "auprc": 0.3081,
+          "val_auroc": 0.8399,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.001
+        },
+        "rhythm": {
+          "auroc": 0.9512,
+          "auprc": 0.5207,
+          "val_auroc": 0.9786,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.003
+        },
+        "all": {
+          "auroc": 0.9156,
+          "auprc": 0.3312,
+          "val_auroc": 0.9302,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.003
+        }
+      },
+      "minus_torso": {
+        "superdiagnostic": {
+          "auroc": 0.8777,
+          "auprc": 0.7187,
+          "val_auroc": 0.8885,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.01
+        },
+        "subdiagnostic": {
+          "auroc": 0.8869,
+          "auprc": 0.3816,
+          "val_auroc": 0.8893,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "diagnostic": {
+          "auroc": 0.8398,
+          "auprc": 0.2391,
+          "val_auroc": 0.8665,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "form": {
+          "auroc": 0.8325,
+          "auprc": 0.2711,
+          "val_auroc": 0.8064,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.01
+        },
+        "rhythm": {
+          "auroc": 0.9477,
+          "auprc": 0.531,
+          "val_auroc": 0.971,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.003
+        },
+        "all": {
+          "auroc": 0.8656,
+          "auprc": 0.2657,
+          "val_auroc": 0.8761,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.003
+        }
+      },
+      "minus_atrial": {
+        "superdiagnostic": {
+          "auroc": 0.9186,
+          "auprc": 0.802,
+          "val_auroc": 0.9238,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "subdiagnostic": {
+          "auroc": 0.9325,
+          "auprc": 0.4836,
+          "val_auroc": 0.9395,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "diagnostic": {
+          "auroc": 0.9251,
+          "auprc": 0.3356,
+          "val_auroc": 0.9373,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "form": {
+          "auroc": 0.8566,
+          "auprc": 0.2871,
+          "val_auroc": 0.8354,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.0003
+        },
+        "rhythm": {
+          "auroc": 0.9521,
+          "auprc": 0.5051,
+          "val_auroc": 0.9734,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.003
+        },
+        "all": {
+          "auroc": 0.9202,
+          "auprc": 0.3229,
+          "val_auroc": 0.926,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.001
+        }
+      },
+      "minus_rhythm": {
+        "superdiagnostic": {
+          "auroc": 0.9193,
+          "auprc": 0.802,
+          "val_auroc": 0.9236,
+          "n_classes": 5,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "subdiagnostic": {
+          "auroc": 0.9339,
+          "auprc": 0.4937,
+          "val_auroc": 0.9391,
+          "n_classes": 23,
+          "n_test": 2158,
+          "C": 0.003
+        },
+        "diagnostic": {
+          "auroc": 0.9196,
+          "auprc": 0.3289,
+          "val_auroc": 0.9388,
+          "n_classes": 44,
+          "n_test": 2158,
+          "C": 0.001
+        },
+        "form": {
+          "auroc": 0.8689,
+          "auprc": 0.3035,
+          "val_auroc": 0.8312,
+          "n_classes": 19,
+          "n_test": 880,
+          "C": 0.003
+        },
+        "rhythm": {
+          "auroc": 0.9356,
+          "auprc": 0.4814,
+          "val_auroc": 0.9593,
+          "n_classes": 12,
+          "n_test": 2098,
+          "C": 0.001
+        },
+        "all": {
+          "auroc": 0.915,
+          "auprc": 0.3284,
+          "val_auroc": 0.9254,
+          "n_classes": 71,
+          "n_test": 2198,
+          "C": 0.003
+        }
       }
     }
   },
-  "benchmark3_subclass": {
-    "classes": {
-      "AMI": {
-        "n_gallery": 2466,
-        "n_test": 306,
-        "auroc": 0.96
+  "benchmark4_paired_bootstrap": {
+    "n_boot": 1000,
+    "cluster_unit": "patient_id",
+    "comparisons": {
+      "zerop_vs_beat_retaining_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__beat_retaining_waveform",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.8944,
+            "auroc_b_ci95": [
+              0.8858,
+              0.9017
+            ],
+            "delta": 0.0243,
+            "ci95_lo": 0.0199,
+            "ci95_hi": 0.0291,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.9107,
+            "auroc_b_ci95": [
+              0.8958,
+              0.9226
+            ],
+            "delta": 0.022,
+            "ci95_lo": 0.0132,
+            "ci95_hi": 0.0326,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.9057,
+            "auroc_b_ci95": [
+              0.8907,
+              0.9193
+            ],
+            "delta": 0.0241,
+            "ci95_lo": 0.0074,
+            "ci95_hi": 0.0399,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.8582,
+            "auroc_b_ci95": [
+              0.8353,
+              0.8741
+            ],
+            "delta": 0.0226,
+            "ci95_lo": 0.0037,
+            "ci95_hi": 0.0456,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.9506,
+            "auroc_b_ci95": [
+              0.933,
+              0.9666
+            ],
+            "delta": -0.0002,
+            "ci95_lo": -0.0176,
+            "ci95_hi": 0.0166,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.9074,
+            "auroc_b_ci95": [
+              0.8961,
+              0.9176
+            ],
+            "delta": 0.0223,
+            "ci95_lo": 0.0107,
+            "ci95_hi": 0.0334,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "CLBBB": {
-        "n_gallery": 428,
-        "n_test": 54,
-        "auroc": 0.9984
+      "zerop_vs_beat_retaining_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__beat_retaining_waveform",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.8903,
+            "auroc_b_ci95": [
+              0.881,
+              0.898
+            ],
+            "delta": 0.0289,
+            "ci95_lo": 0.0238,
+            "ci95_hi": 0.0344,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.9103,
+            "auroc_b_ci95": [
+              0.8926,
+              0.9242
+            ],
+            "delta": 0.0234,
+            "ci95_lo": 0.0123,
+            "ci95_hi": 0.0353,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.8693,
+            "auroc_b_ci95": [
+              0.8533,
+              0.9018
+            ],
+            "delta": 0.055,
+            "ci95_lo": 0.0287,
+            "ci95_hi": 0.0662,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.839,
+            "auroc_b_ci95": [
+              0.8055,
+              0.8619
+            ],
+            "delta": 0.0236,
+            "ci95_lo": 0.0056,
+            "ci95_hi": 0.0488,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.8846,
+            "auroc_b_ci95": [
+              0.822,
+              0.9441
+            ],
+            "delta": 0.0731,
+            "ci95_lo": 0.0155,
+            "ci95_hi": 0.1357,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.8723,
+            "auroc_b_ci95": [
+              0.8578,
+              0.8946
+            ],
+            "delta": 0.0493,
+            "ci95_lo": 0.0312,
+            "ci95_hi": 0.0592,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "CRBBB": {
-        "n_gallery": 432,
-        "n_test": 54,
-        "auroc": 0.9965
+      "zerop_vs_median_beat_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__median_beat",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.8754,
+            "auroc_b_ci95": [
+              0.8655,
+              0.8844
+            ],
+            "delta": 0.0433,
+            "ci95_lo": 0.0373,
+            "ci95_hi": 0.0496,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.9003,
+            "auroc_b_ci95": [
+              0.8833,
+              0.9177
+            ],
+            "delta": 0.0324,
+            "ci95_lo": 0.0167,
+            "ci95_hi": 0.0475,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.8649,
+            "auroc_b_ci95": [
+              0.8451,
+              0.8964
+            ],
+            "delta": 0.0648,
+            "ci95_lo": 0.0316,
+            "ci95_hi": 0.0828,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.7904,
+            "auroc_b_ci95": [
+              0.7727,
+              0.8255
+            ],
+            "delta": 0.0904,
+            "ci95_lo": 0.0514,
+            "ci95_hi": 0.1087,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.874,
+            "auroc_b_ci95": [
+              0.8529,
+              0.9122
+            ],
+            "delta": 0.0764,
+            "ci95_lo": 0.0331,
+            "ci95_hi": 0.1059,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.8579,
+            "auroc_b_ci95": [
+              0.8468,
+              0.8817
+            ],
+            "delta": 0.0719,
+            "ci95_lo": 0.0472,
+            "ci95_hi": 0.0822,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "ILBBB": {
-        "n_gallery": 62,
-        "n_test": 8,
-        "auroc": 0.9341
+      "zerop_vs_median_beat_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__median_beat",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.867,
+            "auroc_b_ci95": [
+              0.8556,
+              0.8763
+            ],
+            "delta": 0.0523,
+            "ci95_lo": 0.0447,
+            "ci95_hi": 0.0608,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.8752,
+            "auroc_b_ci95": [
+              0.8511,
+              0.8977
+            ],
+            "delta": 0.0586,
+            "ci95_lo": 0.0375,
+            "ci95_hi": 0.0799,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.8447,
+            "auroc_b_ci95": [
+              0.8269,
+              0.8844
+            ],
+            "delta": 0.0795,
+            "ci95_lo": 0.0457,
+            "ci95_hi": 0.0955,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.7829,
+            "auroc_b_ci95": [
+              0.7555,
+              0.8044
+            ],
+            "delta": 0.0797,
+            "ci95_lo": 0.0622,
+            "ci95_hi": 0.0968,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.7707,
+            "auroc_b_ci95": [
+              0.6936,
+              0.8581
+            ],
+            "delta": 0.1871,
+            "ci95_lo": 0.102,
+            "ci95_hi": 0.2604,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.82,
+            "auroc_b_ci95": [
+              0.8042,
+              0.8487
+            ],
+            "delta": 0.1016,
+            "ci95_lo": 0.0738,
+            "ci95_hi": 0.1157,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "IMI": {
-        "n_gallery": 2618,
-        "n_test": 327,
-        "auroc": 0.9338
+      "zerop_vs_unig_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__unig",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.9065,
+            "auroc_b_ci95": [
+              0.898,
+              0.9137
+            ],
+            "delta": 0.0122,
+            "ci95_lo": 0.0078,
+            "ci95_hi": 0.0171,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.9265,
+            "auroc_b_ci95": [
+              0.9128,
+              0.9363
+            ],
+            "delta": 0.0063,
+            "ci95_lo": -0.0006,
+            "ci95_hi": 0.0138,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.9272,
+            "auroc_b_ci95": [
+              0.9152,
+              0.9376
+            ],
+            "delta": 0.0025,
+            "ci95_lo": -0.0118,
+            "ci95_hi": 0.0143,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.8269,
+            "auroc_b_ci95": [
+              0.8093,
+              0.8485
+            ],
+            "delta": 0.0539,
+            "ci95_lo": 0.0343,
+            "ci95_hi": 0.0685,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.9225,
+            "auroc_b_ci95": [
+              0.8972,
+              0.9471
+            ],
+            "delta": 0.0278,
+            "ci95_lo": 0.0047,
+            "ci95_hi": 0.0487,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.9091,
+            "auroc_b_ci95": [
+              0.8999,
+              0.9181
+            ],
+            "delta": 0.0207,
+            "ci95_lo": 0.0086,
+            "ci95_hi": 0.0291,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "IRBBB": {
-        "n_gallery": 894,
-        "n_test": 112,
-        "auroc": 0.9805
+      "zerop_vs_unig_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__unig",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.9126,
+            "auroc_b_ci95": [
+              0.9038,
+              0.9195
+            ],
+            "delta": 0.0067,
+            "ci95_lo": 0.0019,
+            "ci95_hi": 0.0111,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.9287,
+            "auroc_b_ci95": [
+              0.9145,
+              0.9401
+            ],
+            "delta": 0.005,
+            "ci95_lo": -0.0036,
+            "ci95_hi": 0.0132,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.9285,
+            "auroc_b_ci95": [
+              0.9125,
+              0.9402
+            ],
+            "delta": -0.0043,
+            "ci95_lo": -0.0184,
+            "ci95_hi": 0.0125,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.8237,
+            "auroc_b_ci95": [
+              0.7999,
+              0.8476
+            ],
+            "delta": 0.039,
+            "ci95_lo": 0.0195,
+            "ci95_hi": 0.0582,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.8976,
+            "auroc_b_ci95": [
+              0.8589,
+              0.939
+            ],
+            "delta": 0.0602,
+            "ci95_lo": 0.0179,
+            "ci95_hi": 0.0967,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.9015,
+            "auroc_b_ci95": [
+              0.8881,
+              0.9144
+            ],
+            "delta": 0.0201,
+            "ci95_lo": 0.0065,
+            "ci95_hi": 0.0331,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "ISCA": {
-        "n_gallery": 756,
-        "n_test": 93,
-        "auroc": 0.9287
+      "zerop_vs_ecgdeli_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__ecgdeli",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.8794,
+            "auroc_b_ci95": [
+              0.8697,
+              0.8884
+            ],
+            "delta": 0.0393,
+            "ci95_lo": 0.0336,
+            "ci95_hi": 0.0454,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.9085,
+            "auroc_b_ci95": [
+              0.8942,
+              0.9186
+            ],
+            "delta": 0.0242,
+            "ci95_lo": 0.0164,
+            "ci95_hi": 0.0328,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.9087,
+            "auroc_b_ci95": [
+              0.8957,
+              0.9187
+            ],
+            "delta": 0.0211,
+            "ci95_lo": 0.0095,
+            "ci95_hi": 0.0345,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.7964,
+            "auroc_b_ci95": [
+              0.7719,
+              0.8251
+            ],
+            "delta": 0.0845,
+            "ci95_lo": 0.0602,
+            "ci95_hi": 0.1073,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.9398,
+            "auroc_b_ci95": [
+              0.919,
+              0.9587
+            ],
+            "delta": 0.0105,
+            "ci95_lo": -0.0069,
+            "ci95_hi": 0.0276,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.8929,
+            "auroc_b_ci95": [
+              0.8818,
+              0.9019
+            ],
+            "delta": 0.0369,
+            "ci95_lo": 0.0263,
+            "ci95_hi": 0.0469,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "ISCI": {
-        "n_gallery": 318,
-        "n_test": 40,
-        "auroc": 0.9203
+      "zerop_vs_ecgdeli_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__ecgdeli",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.8734,
+            "auroc_b_ci95": [
+              0.8629,
+              0.8823
+            ],
+            "delta": 0.0458,
+            "ci95_lo": 0.0383,
+            "ci95_hi": 0.053,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.9086,
+            "auroc_b_ci95": [
+              0.8978,
+              0.9184
+            ],
+            "delta": 0.0251,
+            "ci95_lo": 0.0148,
+            "ci95_hi": 0.0345,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.8617,
+            "auroc_b_ci95": [
+              0.8509,
+              0.896
+            ],
+            "delta": 0.0625,
+            "ci95_lo": 0.0296,
+            "ci95_hi": 0.0746,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.7922,
+            "auroc_b_ci95": [
+              0.7649,
+              0.8167
+            ],
+            "delta": 0.0704,
+            "ci95_lo": 0.0499,
+            "ci95_hi": 0.0942,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.9343,
+            "auroc_b_ci95": [
+              0.9069,
+              0.9541
+            ],
+            "delta": 0.0234,
+            "ci95_lo": 0.0069,
+            "ci95_hi": 0.0454,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.8746,
+            "auroc_b_ci95": [
+              0.862,
+              0.8927
+            ],
+            "delta": 0.047,
+            "ci95_lo": 0.029,
+            "ci95_hi": 0.0623,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "ISC_": {
-        "n_gallery": 1019,
-        "n_test": 128,
-        "auroc": 0.951
+      "zerop_vs_12sl_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__12sl",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.9067,
+            "auroc_b_ci95": [
+              0.8983,
+              0.9145
+            ],
+            "delta": 0.012,
+            "ci95_lo": 0.0071,
+            "ci95_hi": 0.0168,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.9258,
+            "auroc_b_ci95": [
+              0.9133,
+              0.9347
+            ],
+            "delta": 0.0069,
+            "ci95_lo": 0.0005,
+            "ci95_hi": 0.0136,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.931,
+            "auroc_b_ci95": [
+              0.9187,
+              0.941
+            ],
+            "delta": -0.0013,
+            "ci95_lo": -0.015,
+            "ci95_hi": 0.0122,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.837,
+            "auroc_b_ci95": [
+              0.8219,
+              0.8503
+            ],
+            "delta": 0.0438,
+            "ci95_lo": 0.0258,
+            "ci95_hi": 0.0608,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.8622,
+            "auroc_b_ci95": [
+              0.8336,
+              0.9011
+            ],
+            "delta": 0.0882,
+            "ci95_lo": 0.0469,
+            "ci95_hi": 0.122,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.9033,
+            "auroc_b_ci95": [
+              0.893,
+              0.9128
+            ],
+            "delta": 0.0264,
+            "ci95_lo": 0.0137,
+            "ci95_hi": 0.0377,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "IVCD": {
-        "n_gallery": 630,
-        "n_test": 79,
-        "auroc": 0.7687
+      "zerop_vs_12sl_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__12sl",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.9118,
+            "auroc_b_ci95": [
+              0.9031,
+              0.9194
+            ],
+            "delta": 0.0074,
+            "ci95_lo": 0.0025,
+            "ci95_hi": 0.012,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.9305,
+            "auroc_b_ci95": [
+              0.9186,
+              0.9391
+            ],
+            "delta": 0.0033,
+            "ci95_lo": -0.0049,
+            "ci95_hi": 0.0121,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.9305,
+            "auroc_b_ci95": [
+              0.9155,
+              0.9415
+            ],
+            "delta": -0.0063,
+            "ci95_lo": -0.0214,
+            "ci95_hi": 0.0089,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.8205,
+            "auroc_b_ci95": [
+              0.803,
+              0.8377
+            ],
+            "delta": 0.0421,
+            "ci95_lo": 0.024,
+            "ci95_hi": 0.0546,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.854,
+            "auroc_b_ci95": [
+              0.82,
+              0.8992
+            ],
+            "delta": 0.1037,
+            "ci95_lo": 0.0563,
+            "ci95_hi": 0.1381,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.8894,
+            "auroc_b_ci95": [
+              0.8789,
+              0.9027
+            ],
+            "delta": 0.0322,
+            "ci95_lo": 0.0171,
+            "ci95_hi": 0.0431,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "LAFB/LPFB": {
-        "n_gallery": 1437,
-        "n_test": 179,
-        "auroc": 0.9604
+      "zerop_plus_unig_vs_unig_ret": {
+        "model_a": "retrieval__zerop_plus_unig",
+        "model_b": "retrieval__unig",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9201,
+            "auroc_a_ci95": [
+              0.9122,
+              0.9268
+            ],
+            "auroc_b": 0.9065,
+            "auroc_b_ci95": [
+              0.898,
+              0.9137
+            ],
+            "delta": 0.0136,
+            "ci95_lo": 0.0099,
+            "ci95_hi": 0.0174,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9354,
+            "auroc_a_ci95": [
+              0.9237,
+              0.9436
+            ],
+            "auroc_b": 0.9265,
+            "auroc_b_ci95": [
+              0.9128,
+              0.9363
+            ],
+            "delta": 0.0089,
+            "ci95_lo": 0.0041,
+            "ci95_hi": 0.0135,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9369,
+            "auroc_a_ci95": [
+              0.9259,
+              0.9458
+            ],
+            "auroc_b": 0.9272,
+            "auroc_b_ci95": [
+              0.9152,
+              0.9376
+            ],
+            "delta": 0.0097,
+            "ci95_lo": -0.0002,
+            "ci95_hi": 0.0169,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.885,
+            "auroc_a_ci95": [
+              0.8691,
+              0.8984
+            ],
+            "auroc_b": 0.8269,
+            "auroc_b_ci95": [
+              0.8093,
+              0.8485
+            ],
+            "delta": 0.058,
+            "ci95_lo": 0.042,
+            "ci95_hi": 0.0691,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9545,
+            "auroc_a_ci95": [
+              0.9308,
+              0.9727
+            ],
+            "auroc_b": 0.9225,
+            "auroc_b_ci95": [
+              0.8972,
+              0.9471
+            ],
+            "delta": 0.032,
+            "ci95_lo": 0.0091,
+            "ci95_hi": 0.0525,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9354,
+            "auroc_a_ci95": [
+              0.9263,
+              0.9418
+            ],
+            "auroc_b": 0.9091,
+            "auroc_b_ci95": [
+              0.8999,
+              0.9181
+            ],
+            "delta": 0.0263,
+            "ci95_lo": 0.0176,
+            "ci95_hi": 0.0329,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "LAO/LAE": {
-        "n_gallery": 341,
-        "n_test": 42,
-        "auroc": 0.859
+      "zerop_plus_unig_vs_unig_lr": {
+        "model_a": "logreg__zerop_plus_unig",
+        "model_b": "logreg__unig",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9214,
+            "auroc_a_ci95": [
+              0.9139,
+              0.9282
+            ],
+            "auroc_b": 0.9126,
+            "auroc_b_ci95": [
+              0.9038,
+              0.9195
+            ],
+            "delta": 0.0088,
+            "ci95_lo": 0.0049,
+            "ci95_hi": 0.0124,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9381,
+            "auroc_a_ci95": [
+              0.926,
+              0.9476
+            ],
+            "auroc_b": 0.9287,
+            "auroc_b_ci95": [
+              0.9145,
+              0.9401
+            ],
+            "delta": 0.0094,
+            "ci95_lo": 0.0038,
+            "ci95_hi": 0.0151,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9273,
+            "auroc_a_ci95": [
+              0.9117,
+              0.9439
+            ],
+            "auroc_b": 0.9285,
+            "auroc_b_ci95": [
+              0.9125,
+              0.9402
+            ],
+            "delta": -0.0012,
+            "ci95_lo": -0.0133,
+            "ci95_hi": 0.0136,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8692,
+            "auroc_a_ci95": [
+              0.849,
+              0.8852
+            ],
+            "auroc_b": 0.8237,
+            "auroc_b_ci95": [
+              0.7999,
+              0.8476
+            ],
+            "delta": 0.0455,
+            "ci95_lo": 0.0295,
+            "ci95_hi": 0.0612,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9592,
+            "auroc_a_ci95": [
+              0.9404,
+              0.9727
+            ],
+            "auroc_b": 0.8976,
+            "auroc_b_ci95": [
+              0.8589,
+              0.939
+            ],
+            "delta": 0.0617,
+            "ci95_lo": 0.0187,
+            "ci95_hi": 0.0999,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9267,
+            "auroc_a_ci95": [
+              0.9155,
+              0.9378
+            ],
+            "auroc_b": 0.9015,
+            "auroc_b_ci95": [
+              0.8881,
+              0.9144
+            ],
+            "delta": 0.0252,
+            "ci95_lo": 0.0125,
+            "ci95_hi": 0.0364,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "LMI": {
-        "n_gallery": 161,
-        "n_test": 20,
-        "auroc": 0.882
+      "zerop_plus_unig_vs_zerop_ret": {
+        "model_a": "retrieval__zerop_plus_unig",
+        "model_b": "retrieval__zerop_ecg",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9201,
+            "auroc_a_ci95": [
+              0.9122,
+              0.9268
+            ],
+            "auroc_b": 0.9187,
+            "auroc_b_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "delta": 0.0014,
+            "ci95_lo": -0.0004,
+            "ci95_hi": 0.0032,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9354,
+            "auroc_a_ci95": [
+              0.9237,
+              0.9436
+            ],
+            "auroc_b": 0.9327,
+            "auroc_b_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "delta": 0.0026,
+            "ci95_lo": -0.0012,
+            "ci95_hi": 0.0059,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9369,
+            "auroc_a_ci95": [
+              0.9259,
+              0.9458
+            ],
+            "auroc_b": 0.9298,
+            "auroc_b_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "delta": 0.0072,
+            "ci95_lo": -0.0,
+            "ci95_hi": 0.0177,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.885,
+            "auroc_a_ci95": [
+              0.8691,
+              0.8984
+            ],
+            "auroc_b": 0.8809,
+            "auroc_b_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "delta": 0.0041,
+            "ci95_lo": -0.0013,
+            "ci95_hi": 0.0107,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9545,
+            "auroc_a_ci95": [
+              0.9308,
+              0.9727
+            ],
+            "auroc_b": 0.9504,
+            "auroc_b_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "delta": 0.0042,
+            "ci95_lo": 0.0001,
+            "ci95_hi": 0.0104,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9354,
+            "auroc_a_ci95": [
+              0.9263,
+              0.9418
+            ],
+            "auroc_b": 0.9298,
+            "auroc_b_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "delta": 0.0056,
+            "ci95_lo": 0.001,
+            "ci95_hi": 0.0123,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "LVH": {
-        "n_gallery": 1708,
-        "n_test": 214,
-        "auroc": 0.9441
+      "zerop_plus_unig_vs_zerop_lr": {
+        "model_a": "logreg__zerop_plus_unig",
+        "model_b": "logreg__zerop_ecg",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9214,
+            "auroc_a_ci95": [
+              0.9139,
+              0.9282
+            ],
+            "auroc_b": 0.9193,
+            "auroc_b_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "delta": 0.0022,
+            "ci95_lo": 0.0005,
+            "ci95_hi": 0.0039,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9381,
+            "auroc_a_ci95": [
+              0.926,
+              0.9476
+            ],
+            "auroc_b": 0.9337,
+            "auroc_b_ci95": [
+              0.9227,
+              0.943
+            ],
+            "delta": 0.0044,
+            "ci95_lo": -0.0,
+            "ci95_hi": 0.0088,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9273,
+            "auroc_a_ci95": [
+              0.9117,
+              0.9439
+            ],
+            "auroc_b": 0.9242,
+            "auroc_b_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "delta": 0.0031,
+            "ci95_lo": -0.0013,
+            "ci95_hi": 0.0074,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8692,
+            "auroc_a_ci95": [
+              0.849,
+              0.8852
+            ],
+            "auroc_b": 0.8626,
+            "auroc_b_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "delta": 0.0066,
+            "ci95_lo": 0.0016,
+            "ci95_hi": 0.0112,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9592,
+            "auroc_a_ci95": [
+              0.9404,
+              0.9727
+            ],
+            "auroc_b": 0.9577,
+            "auroc_b_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "delta": 0.0015,
+            "ci95_lo": -0.0091,
+            "ci95_hi": 0.0105,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9267,
+            "auroc_a_ci95": [
+              0.9155,
+              0.9378
+            ],
+            "auroc_b": 0.9216,
+            "auroc_b_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "delta": 0.0051,
+            "ci95_lo": 0.0013,
+            "ci95_hi": 0.0086,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "NORM": {
-        "n_gallery": 7596,
-        "n_test": 963,
-        "auroc": 0.9345
+      "zerop_vs_minus_intrinsic_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__minus_intrinsic",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.9186,
+            "auroc_b_ci95": [
+              0.9109,
+              0.9253
+            ],
+            "delta": 0.0001,
+            "ci95_lo": -0.001,
+            "ci95_hi": 0.0013,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.933,
+            "auroc_b_ci95": [
+              0.9245,
+              0.9397
+            ],
+            "delta": -0.0003,
+            "ci95_lo": -0.0037,
+            "ci95_hi": 0.002,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.9331,
+            "auroc_b_ci95": [
+              0.9224,
+              0.9412
+            ],
+            "delta": -0.0034,
+            "ci95_lo": -0.0121,
+            "ci95_hi": 0.0035,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.8719,
+            "auroc_b_ci95": [
+              0.8601,
+              0.8894
+            ],
+            "delta": 0.009,
+            "ci95_lo": -0.006,
+            "ci95_hi": 0.0159,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.9496,
+            "auroc_b_ci95": [
+              0.9221,
+              0.9709
+            ],
+            "delta": 0.0007,
+            "ci95_lo": -0.003,
+            "ci95_hi": 0.0061,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.9293,
+            "auroc_b_ci95": [
+              0.9207,
+              0.9366
+            ],
+            "delta": 0.0005,
+            "ci95_lo": -0.0062,
+            "ci95_hi": 0.0049,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "NST_": {
-        "n_gallery": 615,
-        "n_test": 77,
-        "auroc": 0.8266
+      "zerop_vs_minus_intrinsic_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__minus_intrinsic",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.9186,
+            "auroc_b_ci95": [
+              0.9106,
+              0.9255
+            ],
+            "delta": 0.0006,
+            "ci95_lo": -0.0007,
+            "ci95_hi": 0.0021,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.9363,
+            "auroc_b_ci95": [
+              0.926,
+              0.9441
+            ],
+            "delta": -0.0025,
+            "ci95_lo": -0.0072,
+            "ci95_hi": 0.0008,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.9211,
+            "auroc_b_ci95": [
+              0.9064,
+              0.9375
+            ],
+            "delta": 0.0031,
+            "ci95_lo": -0.0012,
+            "ci95_hi": 0.0069,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.8614,
+            "auroc_b_ci95": [
+              0.8393,
+              0.8792
+            ],
+            "delta": 0.0012,
+            "ci95_lo": -0.0059,
+            "ci95_hi": 0.0076,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.9512,
+            "auroc_b_ci95": [
+              0.9235,
+              0.9715
+            ],
+            "delta": 0.0065,
+            "ci95_lo": -0.0052,
+            "ci95_hi": 0.0241,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.9156,
+            "auroc_b_ci95": [
+              0.9037,
+              0.9283
+            ],
+            "delta": 0.006,
+            "ci95_lo": 0.0004,
+            "ci95_hi": 0.0107,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "PMI": {
-        "n_gallery": 13,
-        "n_test": 2,
-        "auroc": 0.985
+      "zerop_vs_minus_torso_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__minus_torso",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.8826,
+            "auroc_b_ci95": [
+              0.8728,
+              0.8911
+            ],
+            "delta": 0.0361,
+            "ci95_lo": 0.0312,
+            "ci95_hi": 0.0416,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.8898,
+            "auroc_b_ci95": [
+              0.8764,
+              0.9021
+            ],
+            "delta": 0.0429,
+            "ci95_lo": 0.0342,
+            "ci95_hi": 0.0499,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.8628,
+            "auroc_b_ci95": [
+              0.8439,
+              0.8825
+            ],
+            "delta": 0.0669,
+            "ci95_lo": 0.0507,
+            "ci95_hi": 0.0811,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.8158,
+            "auroc_b_ci95": [
+              0.7978,
+              0.8345
+            ],
+            "delta": 0.0651,
+            "ci95_lo": 0.0477,
+            "ci95_hi": 0.0794,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.9493,
+            "auroc_b_ci95": [
+              0.9257,
+              0.9675
+            ],
+            "delta": 0.001,
+            "ci95_lo": -0.0058,
+            "ci95_hi": 0.0088,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.8784,
+            "auroc_b_ci95": [
+              0.8648,
+              0.8908
+            ],
+            "delta": 0.0514,
+            "ci95_lo": 0.0408,
+            "ci95_hi": 0.0604,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "RAO/RAE": {
-        "n_gallery": 79,
-        "n_test": 10,
-        "auroc": 0.953
+      "zerop_vs_minus_torso_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__minus_torso",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.8777,
+            "auroc_b_ci95": [
+              0.8674,
+              0.8868
+            ],
+            "delta": 0.0416,
+            "ci95_lo": 0.0359,
+            "ci95_hi": 0.0473,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.8869,
+            "auroc_b_ci95": [
+              0.8714,
+              0.8995
+            ],
+            "delta": 0.0468,
+            "ci95_lo": 0.0386,
+            "ci95_hi": 0.0557,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.8398,
+            "auroc_b_ci95": [
+              0.821,
+              0.872
+            ],
+            "delta": 0.0845,
+            "ci95_lo": 0.0533,
+            "ci95_hi": 0.1025,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.8325,
+            "auroc_b_ci95": [
+              0.807,
+              0.8504
+            ],
+            "delta": 0.0301,
+            "ci95_lo": 0.0186,
+            "ci95_hi": 0.0449,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.9477,
+            "auroc_b_ci95": [
+              0.9255,
+              0.9652
+            ],
+            "delta": 0.01,
+            "ci95_lo": -0.0009,
+            "ci95_hi": 0.0243,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.8656,
+            "auroc_b_ci95": [
+              0.8537,
+              0.8834
+            ],
+            "delta": 0.056,
+            "ci95_lo": 0.037,
+            "ci95_hi": 0.0688,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "RVH": {
-        "n_gallery": 102,
-        "n_test": 12,
-        "auroc": 0.9811
+      "zerop_vs_minus_atrial_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__minus_atrial",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.9178,
+            "auroc_b_ci95": [
+              0.9102,
+              0.9245
+            ],
+            "delta": 0.0009,
+            "ci95_lo": -0.0001,
+            "ci95_hi": 0.0019,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.931,
+            "auroc_b_ci95": [
+              0.9203,
+              0.9387
+            ],
+            "delta": 0.0017,
+            "ci95_lo": 0.0001,
+            "ci95_hi": 0.0036,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.9338,
+            "auroc_b_ci95": [
+              0.9241,
+              0.942
+            ],
+            "delta": -0.004,
+            "ci95_lo": -0.0118,
+            "ci95_hi": 0.0017,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.8831,
+            "auroc_b_ci95": [
+              0.867,
+              0.8958
+            ],
+            "delta": -0.0022,
+            "ci95_lo": -0.0066,
+            "ci95_hi": 0.0032,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.9553,
+            "auroc_b_ci95": [
+              0.9373,
+              0.9686
+            ],
+            "delta": -0.005,
+            "ci95_lo": -0.0147,
+            "ci95_hi": 0.0039,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.9329,
+            "auroc_b_ci95": [
+              0.9249,
+              0.938
+            ],
+            "delta": -0.0032,
+            "ci95_lo": -0.0083,
+            "ci95_hi": 0.0012,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "SEHYP": {
-        "n_gallery": 24,
-        "n_test": 2,
-        "auroc": 0.987
+      "zerop_vs_minus_atrial_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__minus_atrial",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.9186,
+            "auroc_b_ci95": [
+              0.9109,
+              0.9255
+            ],
+            "delta": 0.0007,
+            "ci95_lo": -0.0005,
+            "ci95_hi": 0.0018,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.9325,
+            "auroc_b_ci95": [
+              0.9199,
+              0.942
+            ],
+            "delta": 0.0012,
+            "ci95_lo": -0.0018,
+            "ci95_hi": 0.0042,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.9251,
+            "auroc_b_ci95": [
+              0.9102,
+              0.94
+            ],
+            "delta": -0.0009,
+            "ci95_lo": -0.0055,
+            "ci95_hi": 0.0026,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.8566,
+            "auroc_b_ci95": [
+              0.8343,
+              0.8723
+            ],
+            "delta": 0.006,
+            "ci95_lo": 0.0018,
+            "ci95_hi": 0.0111,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.9521,
+            "auroc_b_ci95": [
+              0.9316,
+              0.9685
+            ],
+            "delta": 0.0056,
+            "ci95_lo": -0.0022,
+            "ci95_hi": 0.0161,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.9202,
+            "auroc_b_ci95": [
+              0.9082,
+              0.9314
+            ],
+            "delta": 0.0014,
+            "ci95_lo": -0.0023,
+            "ci95_hi": 0.005,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "STTC": {
-        "n_gallery": 1792,
-        "n_test": 222,
-        "auroc": 0.8859
+      "zerop_vs_minus_rhythm_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__minus_rhythm",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.9184,
+            "auroc_b_ci95": [
+              0.9103,
+              0.9251
+            ],
+            "delta": 0.0003,
+            "ci95_lo": -0.0003,
+            "ci95_hi": 0.001,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.9311,
+            "auroc_b_ci95": [
+              0.9208,
+              0.9384
+            ],
+            "delta": 0.0016,
+            "ci95_lo": 0.0004,
+            "ci95_hi": 0.0032,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.9298,
+            "auroc_b_ci95": [
+              0.9173,
+              0.9403
+            ],
+            "delta": -0.0,
+            "ci95_lo": -0.0015,
+            "ci95_hi": 0.0015,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.8749,
+            "auroc_b_ci95": [
+              0.8572,
+              0.8885
+            ],
+            "delta": 0.006,
+            "ci95_lo": 0.0025,
+            "ci95_hi": 0.0106,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.9249,
+            "auroc_b_ci95": [
+              0.9021,
+              0.9463
+            ],
+            "delta": 0.0255,
+            "ci95_lo": 0.0086,
+            "ci95_hi": 0.0426,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.925,
+            "auroc_b_ci95": [
+              0.9159,
+              0.9316
+            ],
+            "delta": 0.0048,
+            "ci95_lo": 0.0017,
+            "ci95_hi": 0.0081,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "WPW": {
-        "n_gallery": 64,
-        "n_test": 8,
-        "auroc": 0.9205
+      "zerop_vs_minus_rhythm_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__minus_rhythm",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9193,
+            "auroc_a_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "auroc_b": 0.9193,
+            "auroc_b_ci95": [
+              0.9112,
+              0.9263
+            ],
+            "delta": -0.0001,
+            "ci95_lo": -0.0007,
+            "ci95_hi": 0.0005,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9337,
+            "auroc_a_ci95": [
+              0.9227,
+              0.943
+            ],
+            "auroc_b": 0.9339,
+            "auroc_b_ci95": [
+              0.9216,
+              0.9431
+            ],
+            "delta": -0.0002,
+            "ci95_lo": -0.0026,
+            "ci95_hi": 0.0023,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9242,
+            "auroc_a_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "auroc_b": 0.9196,
+            "auroc_b_ci95": [
+              0.9035,
+              0.937
+            ],
+            "delta": 0.0046,
+            "ci95_lo": 0.0014,
+            "ci95_hi": 0.0076,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8626,
+            "auroc_a_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "auroc_b": 0.8689,
+            "auroc_b_ci95": [
+              0.8475,
+              0.8834
+            ],
+            "delta": -0.0063,
+            "ci95_lo": -0.0143,
+            "ci95_hi": 0.0035,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9577,
+            "auroc_a_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "auroc_b": 0.9356,
+            "auroc_b_ci95": [
+              0.9204,
+              0.9482
+            ],
+            "delta": 0.0221,
+            "ci95_lo": 0.0121,
+            "ci95_hi": 0.0322,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9216,
+            "auroc_a_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "auroc_b": 0.915,
+            "auroc_b_ci95": [
+              0.9036,
+              0.9264
+            ],
+            "delta": 0.0066,
+            "ci95_lo": 0.0031,
+            "ci95_hi": 0.0102,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       },
-      "_AVB": {
-        "n_gallery": 658,
-        "n_test": 82,
-        "auroc": 0.9518
+      "zerop_ret_vs_lr": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "logreg__zerop_ecg",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9187,
+            "auroc_a_ci95": [
+              0.9107,
+              0.9254
+            ],
+            "auroc_b": 0.9193,
+            "auroc_b_ci95": [
+              0.9114,
+              0.9261
+            ],
+            "delta": -0.0005,
+            "ci95_lo": -0.0034,
+            "ci95_hi": 0.0024,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9327,
+            "auroc_a_ci95": [
+              0.9227,
+              0.9399
+            ],
+            "auroc_b": 0.9337,
+            "auroc_b_ci95": [
+              0.9227,
+              0.943
+            ],
+            "delta": -0.001,
+            "ci95_lo": -0.0062,
+            "ci95_hi": 0.0041,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9165,
+              0.9403
+            ],
+            "auroc_b": 0.9242,
+            "auroc_b_ci95": [
+              0.9084,
+              0.9404
+            ],
+            "delta": 0.0055,
+            "ci95_lo": -0.011,
+            "ci95_hi": 0.0177,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8809,
+            "auroc_a_ci95": [
+              0.8645,
+              0.8946
+            ],
+            "auroc_b": 0.8626,
+            "auroc_b_ci95": [
+              0.8417,
+              0.8778
+            ],
+            "delta": 0.0182,
+            "ci95_lo": 0.002,
+            "ci95_hi": 0.0376,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9504,
+            "auroc_a_ci95": [
+              0.9271,
+              0.9687
+            ],
+            "auroc_b": 0.9577,
+            "auroc_b_ci95": [
+              0.9447,
+              0.9693
+            ],
+            "delta": -0.0074,
+            "ci95_lo": -0.0209,
+            "ci95_hi": 0.0038,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9298,
+            "auroc_a_ci95": [
+              0.9199,
+              0.9367
+            ],
+            "auroc_b": 0.9216,
+            "auroc_b_ci95": [
+              0.9099,
+              0.9333
+            ],
+            "delta": 0.0082,
+            "ci95_lo": -0.0036,
+            "ci95_hi": 0.0172,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
+      },
+      "unig_ret_vs_lr": {
+        "model_a": "retrieval__unig",
+        "model_b": "logreg__unig",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9065,
+            "auroc_a_ci95": [
+              0.898,
+              0.9137
+            ],
+            "auroc_b": 0.9126,
+            "auroc_b_ci95": [
+              0.9038,
+              0.9195
+            ],
+            "delta": -0.0061,
+            "ci95_lo": -0.0092,
+            "ci95_hi": -0.003,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9265,
+            "auroc_a_ci95": [
+              0.9128,
+              0.9363
+            ],
+            "auroc_b": 0.9287,
+            "auroc_b_ci95": [
+              0.9145,
+              0.9401
+            ],
+            "delta": -0.0023,
+            "ci95_lo": -0.0082,
+            "ci95_hi": 0.0043,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9272,
+            "auroc_a_ci95": [
+              0.9152,
+              0.9376
+            ],
+            "auroc_b": 0.9285,
+            "auroc_b_ci95": [
+              0.9125,
+              0.9402
+            ],
+            "delta": -0.0013,
+            "ci95_lo": -0.0068,
+            "ci95_hi": 0.0076,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8269,
+            "auroc_a_ci95": [
+              0.8093,
+              0.8485
+            ],
+            "auroc_b": 0.8237,
+            "auroc_b_ci95": [
+              0.7999,
+              0.8476
+            ],
+            "delta": 0.0033,
+            "ci95_lo": -0.0145,
+            "ci95_hi": 0.0205,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9225,
+            "auroc_a_ci95": [
+              0.8972,
+              0.9471
+            ],
+            "auroc_b": 0.8976,
+            "auroc_b_ci95": [
+              0.8589,
+              0.939
+            ],
+            "delta": 0.025,
+            "ci95_lo": -0.0225,
+            "ci95_hi": 0.0734,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9091,
+            "auroc_a_ci95": [
+              0.8999,
+              0.9181
+            ],
+            "auroc_b": 0.9015,
+            "auroc_b_ci95": [
+              0.8881,
+              0.9144
+            ],
+            "delta": 0.0076,
+            "ci95_lo": -0.0018,
+            "ci95_hi": 0.0171,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
+      },
+      "ecgdeli_ret_vs_lr": {
+        "model_a": "retrieval__ecgdeli",
+        "model_b": "logreg__ecgdeli",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.8794,
+            "auroc_a_ci95": [
+              0.8697,
+              0.8884
+            ],
+            "auroc_b": 0.8734,
+            "auroc_b_ci95": [
+              0.8629,
+              0.8823
+            ],
+            "delta": 0.006,
+            "ci95_lo": 0.0024,
+            "ci95_hi": 0.0098,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9085,
+            "auroc_a_ci95": [
+              0.8942,
+              0.9186
+            ],
+            "auroc_b": 0.9086,
+            "auroc_b_ci95": [
+              0.8978,
+              0.9184
+            ],
+            "delta": -0.0001,
+            "ci95_lo": -0.0091,
+            "ci95_hi": 0.0067,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9087,
+            "auroc_a_ci95": [
+              0.8957,
+              0.9187
+            ],
+            "auroc_b": 0.8617,
+            "auroc_b_ci95": [
+              0.8509,
+              0.896
+            ],
+            "delta": 0.0469,
+            "ci95_lo": 0.0132,
+            "ci95_hi": 0.0524,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.7964,
+            "auroc_a_ci95": [
+              0.7719,
+              0.8251
+            ],
+            "auroc_b": 0.7922,
+            "auroc_b_ci95": [
+              0.7649,
+              0.8167
+            ],
+            "delta": 0.0042,
+            "ci95_lo": -0.0177,
+            "ci95_hi": 0.0242,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9398,
+            "auroc_a_ci95": [
+              0.919,
+              0.9587
+            ],
+            "auroc_b": 0.9343,
+            "auroc_b_ci95": [
+              0.9069,
+              0.9541
+            ],
+            "delta": 0.0055,
+            "ci95_lo": -0.0069,
+            "ci95_hi": 0.0213,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.8929,
+            "auroc_a_ci95": [
+              0.8818,
+              0.9019
+            ],
+            "auroc_b": 0.8746,
+            "auroc_b_ci95": [
+              0.862,
+              0.8927
+            ],
+            "delta": 0.0184,
+            "ci95_lo": 0.0022,
+            "ci95_hi": 0.0268,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
+      },
+      "12sl_ret_vs_lr": {
+        "model_a": "retrieval__12sl",
+        "model_b": "logreg__12sl",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.9067,
+            "auroc_a_ci95": [
+              0.8983,
+              0.9145
+            ],
+            "auroc_b": 0.9118,
+            "auroc_b_ci95": [
+              0.9031,
+              0.9194
+            ],
+            "delta": -0.0051,
+            "ci95_lo": -0.008,
+            "ci95_hi": -0.0019,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9258,
+            "auroc_a_ci95": [
+              0.9133,
+              0.9347
+            ],
+            "auroc_b": 0.9305,
+            "auroc_b_ci95": [
+              0.9186,
+              0.9391
+            ],
+            "delta": -0.0046,
+            "ci95_lo": -0.0091,
+            "ci95_hi": 0.0012,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.931,
+            "auroc_a_ci95": [
+              0.9187,
+              0.941
+            ],
+            "auroc_b": 0.9305,
+            "auroc_b_ci95": [
+              0.9155,
+              0.9415
+            ],
+            "delta": 0.0005,
+            "ci95_lo": -0.0065,
+            "ci95_hi": 0.0085,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.837,
+            "auroc_a_ci95": [
+              0.8219,
+              0.8503
+            ],
+            "auroc_b": 0.8205,
+            "auroc_b_ci95": [
+              0.803,
+              0.8377
+            ],
+            "delta": 0.0165,
+            "ci95_lo": -0.0013,
+            "ci95_hi": 0.0334,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.8622,
+            "auroc_a_ci95": [
+              0.8336,
+              0.9011
+            ],
+            "auroc_b": 0.854,
+            "auroc_b_ci95": [
+              0.82,
+              0.8992
+            ],
+            "delta": 0.0082,
+            "ci95_lo": -0.008,
+            "ci95_hi": 0.0244,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9033,
+            "auroc_a_ci95": [
+              0.893,
+              0.9128
+            ],
+            "auroc_b": 0.8894,
+            "auroc_b_ci95": [
+              0.8789,
+              0.9027
+            ],
+            "delta": 0.014,
+            "ci95_lo": 0.0047,
+            "ci95_hi": 0.0198,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
+      },
+      "beat_retaining_ret_vs_lr": {
+        "model_a": "retrieval__beat_retaining_waveform",
+        "model_b": "logreg__beat_retaining_waveform",
+        "tasks": {
+          "superdiagnostic": {
+            "auroc_a": 0.8944,
+            "auroc_a_ci95": [
+              0.8858,
+              0.9017
+            ],
+            "auroc_b": 0.8903,
+            "auroc_b_ci95": [
+              0.881,
+              0.898
+            ],
+            "delta": 0.0041,
+            "ci95_lo": 0.0008,
+            "ci95_hi": 0.0075,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "subdiagnostic": {
+            "auroc_a": 0.9107,
+            "auroc_a_ci95": [
+              0.8958,
+              0.9226
+            ],
+            "auroc_b": 0.9103,
+            "auroc_b_ci95": [
+              0.8926,
+              0.9242
+            ],
+            "delta": 0.0004,
+            "ci95_lo": -0.0064,
+            "ci95_hi": 0.0079,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "diagnostic": {
+            "auroc_a": 0.9057,
+            "auroc_a_ci95": [
+              0.8907,
+              0.9193
+            ],
+            "auroc_b": 0.8693,
+            "auroc_b_ci95": [
+              0.8533,
+              0.9018
+            ],
+            "delta": 0.0364,
+            "ci95_lo": 0.0057,
+            "ci95_hi": 0.0505,
+            "n_valid_boot": 1000,
+            "n_clusters": 1877
+          },
+          "form": {
+            "auroc_a": 0.8582,
+            "auroc_a_ci95": [
+              0.8353,
+              0.8741
+            ],
+            "auroc_b": 0.839,
+            "auroc_b_ci95": [
+              0.8055,
+              0.8619
+            ],
+            "delta": 0.0192,
+            "ci95_lo": 0.002,
+            "ci95_hi": 0.04,
+            "n_valid_boot": 1000,
+            "n_clusters": 797
+          },
+          "rhythm": {
+            "auroc_a": 0.9506,
+            "auroc_a_ci95": [
+              0.933,
+              0.9666
+            ],
+            "auroc_b": 0.8846,
+            "auroc_b_ci95": [
+              0.822,
+              0.9441
+            ],
+            "delta": 0.066,
+            "ci95_lo": 0.0061,
+            "ci95_hi": 0.1294,
+            "n_valid_boot": 1000,
+            "n_clusters": 1823
+          },
+          "all": {
+            "auroc_a": 0.9074,
+            "auroc_a_ci95": [
+              0.8961,
+              0.9176
+            ],
+            "auroc_b": 0.8723,
+            "auroc_b_ci95": [
+              0.8578,
+              0.8946
+            ],
+            "delta": 0.0352,
+            "ci95_lo": 0.0152,
+            "ci95_hi": 0.0469,
+            "n_valid_boot": 1000,
+            "n_clusters": 1904
+          }
+        }
       }
-    },
-    "macro_auroc_all23": 0.9323,
-    "macro_auroc_21_n5": 0.9272
+    }
   },
-  "benchmark4_calibration": {
+  "benchmark5_calibration": {
     "NORM": {
-      "auroc": 0.9339,
-      "ece": 0.0206,
-      "va_width": 0.0168,
-      "conformal_90_recall": 0.9024,
-      "conformal_90_fpr": 0.1887
+      "auroc": 0.9317,
+      "ece": 0.0226,
+      "va_width": 0.0139,
+      "conformal_90_recall": 0.9065,
+      "conformal_90_fpr": 0.1951
     },
     "MI": {
-      "auroc": 0.9065,
-      "ece": 0.015,
+      "auroc": 0.9001,
+      "ece": 0.0169,
       "va_width": 0.0134,
-      "conformal_90_recall": 0.88,
-      "conformal_90_fpr": 0.2385
+      "conformal_90_recall": 0.8836,
+      "conformal_90_fpr": 0.2518
     },
     "STTC": {
-      "auroc": 0.9216,
-      "ece": 0.0199,
-      "va_width": 0.0135,
-      "conformal_90_recall": 0.8714,
-      "conformal_90_fpr": 0.1831
+      "auroc": 0.9221,
+      "ece": 0.0164,
+      "va_width": 0.0152,
+      "conformal_90_recall": 0.8925,
+      "conformal_90_fpr": 0.192
     },
     "CD": {
-      "auroc": 0.9141,
-      "ece": 0.0122,
-      "va_width": 0.0146,
-      "conformal_90_recall": 0.869,
-      "conformal_90_fpr": 0.2209
+      "auroc": 0.9127,
+      "ece": 0.0169,
+      "va_width": 0.0134,
+      "conformal_90_recall": 0.871,
+      "conformal_90_fpr": 0.2321
     },
     "HYP": {
-      "auroc": 0.8935,
-      "ece": 0.0139,
-      "va_width": 0.0131,
-      "conformal_90_recall": 0.8702,
-      "conformal_90_fpr": 0.2707
+      "auroc": 0.8912,
+      "ece": 0.0111,
+      "va_width": 0.0124,
+      "conformal_90_recall": 0.8931,
+      "conformal_90_fpr": 0.3171
     },
     "AFIB": {
-      "auroc": 0.9828,
-      "ece": 0.0071,
-      "va_width": 0.0089,
-      "conformal_90_recall": 0.9276,
-      "conformal_90_fpr": 0.0191
+      "auroc": 0.9842,
+      "ece": 0.0065,
+      "va_width": 0.0094,
+      "conformal_90_recall": 0.9145,
+      "conformal_90_fpr": 0.0127
     }
   },
   "benchmark5_fewshot": {
     "CLBBB": {
       "n_test": 54,
-      "full": 0.9984,
-      "10": 0.9396,
-      "25": 0.9849
+      "full": 0.9985,
+      "10": 0.9748,
+      "25": 0.9944
     },
     "CRBBB": {
       "n_test": 54,
-      "full": 0.9965,
-      "10": 0.9445,
-      "25": 0.9837
+      "full": 0.9966,
+      "10": 0.9786,
+      "25": 0.9917
     },
     "WPW": {
       "n_test": 8,
-      "full": 0.9205,
-      "10": 0.8583,
-      "25": 0.9045
+      "full": 0.9256,
+      "10": 0.8987,
+      "25": 0.9074
     },
     "AFLT": {
       "n_test": 7,
-      "full": 0.8746,
-      "10": 0.8948,
-      "25": 0.8712
+      "full": 0.9212,
+      "10": 0.9111,
+      "25": 0.9126
     },
     "LAFB": {
       "n_test": 162,
-      "full": 0.9813,
-      "10": 0.7841,
-      "25": 0.8934
+      "full": 0.9811,
+      "10": 0.8222,
+      "25": 0.9163
     },
     "1AVB": {
       "n_test": 79,
-      "full": 0.9553,
-      "10": 0.7637,
-      "25": 0.8523
+      "full": 0.9629,
+      "10": 0.825,
+      "25": 0.8973
     }
   },
-  "benchmark6_ood": {
-    "real_fold10_mahalanobis_p50": 18.341,
-    "real_fold10_mahalanobis_p95": 35.022,
-    "real_fold10_mahalanobis_p99": 47.972,
+  "benchmark5_ood": {
+    "real_fold10_mahalanobis_p50": 14.995,
+    "real_fold10_mahalanobis_p95": 26.112,
+    "real_fold10_mahalanobis_p99": 33.723,
     "corrupted_cases": {
       "gaussian_noise_0p5mv": {
-        "mahalanobis_radius": 122.332,
+        "mahalanobis_radius": 69.191,
         "real_test_radius_percentile": 100.0,
-        "outlier_z5_fraction": 0.147,
-        "max_csls_similarity": 0.0088,
-        "real_test_csls_percentile": 0.86
+        "outlier_z5_fraction": 0.1353,
+        "max_csls_similarity": 0.0166,
+        "real_test_csls_percentile": 3.0
       },
       "powerline_60hz_drift": {
-        "mahalanobis_radius": 65.082,
-        "real_test_radius_percentile": 99.95,
-        "outlier_z5_fraction": 0.0503,
-        "max_csls_similarity": 0.0506,
-        "real_test_csls_percentile": 42.17
+        "mahalanobis_radius": 45.418,
+        "real_test_radius_percentile": 100.0,
+        "outlier_z5_fraction": 0.0536,
+        "max_csls_similarity": 0.0709,
+        "real_test_csls_percentile": 66.42
       },
       "powerline_50hz": {
-        "mahalanobis_radius": 122.746,
+        "mahalanobis_radius": 71.714,
         "real_test_radius_percentile": 100.0,
-        "outlier_z5_fraction": 0.107,
-        "max_csls_similarity": 0.0255,
-        "real_test_csls_percentile": 9.14
+        "outlier_z5_fraction": 0.0979,
+        "max_csls_similarity": 0.01,
+        "real_test_csls_percentile": 1.27
       },
       "near_flatline_1uv": {
-        "mahalanobis_radius": 52.603,
-        "real_test_radius_percentile": 99.36,
-        "outlier_z5_fraction": 0.028,
-        "max_csls_similarity": 0.0729,
-        "real_test_csls_percentile": 66.88
+        "mahalanobis_radius": 38.387,
+        "real_test_radius_percentile": 99.64,
+        "outlier_z5_fraction": 0.0331,
+        "max_csls_similarity": 0.0779,
+        "real_test_csls_percentile": 72.43
       },
       "square_wave_saturation": {
-        "mahalanobis_radius": 151.579,
+        "mahalanobis_radius": 88.914,
         "real_test_radius_percentile": 100.0,
-        "outlier_z5_fraction": 0.5166,
-        "max_csls_similarity": 0.0705,
-        "real_test_csls_percentile": 65.24
+        "outlier_z5_fraction": 0.4547,
+        "max_csls_similarity": 0.0961,
+        "real_test_csls_percentile": 82.89
       }
     }
   }

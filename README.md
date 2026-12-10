@@ -1,123 +1,188 @@
-# 0p-ECG: biophysical geometry and unsupervised whitened retrieval for 12-lead ECGs
+# 0p-ECG: fixed biophysical ECG features with whitened retrieval and linear probes
 
-`0p-ECG` tests how close a 12-lead electrocardiogram (ECG) classifier can get to supervised deep neural networks without gradient descent, trained neural weights, or GPUs. Built in a single time-boxed sprint (~50 minutes of active prototyping and iteration) after reading Ron Boger and Jennifer Doudna's [`0p`](https://0psearch.com) protein structure search preprint ([`ronboger/zerop`](https://github.com/ronboger/zerop), [doi:10.64898/2026.12.03.771265](https://doi.org/10.64898/2026.12.03.771265)), the package maps each 12-lead recording to 2,054 analytical biophysical measurements, whitens those measurements using unlabeled gallery covariance, and scores diagnoses by non-parametric kernel density log-likelihood ratios with Venn-Abers and conformal calibration. On the official [PTB-XL](https://doi.org/10.1038/s41597-020-0495-6) Fold 10 benchmark ([Strodthoff et al., 2021](https://doi.org/10.1109/jbhi.2020.3022989)), a single 2,054-dimensional index reaches `0.930` macro AUROC across all 71 clinical statements (compared with `0.925` for supervised `xresnet1d101` and `inception1d`) and `0.934` across all 23 diagnostic subclasses, while trailing `xresnet1d101` by `1.0` to `1.5` percentage points on the 5 broad diagnostic superclasses (`0.918` vs `0.928`) and 19 form statements (`0.881` vs `0.896`).
+`0p-ECG` evaluates a fixed 2,054-dimensional biophysical feature extractor for 12-lead electrocardiograms (ECGs) under two lightweight CPU scorers: gradient-free whitened retrieval and regularized linear probing. Inspired by Boger and Doudna's [`0p`](https://0psearch.com) protein search preprint ([doi:10.64898/2026.12.03.771265](https://doi.org/10.64898/2026.12.03.771265)), the project measures how far fixed electrophysiology features and unlabeled gallery covariance whitening go on [PTB-XL](https://doi.org/10.1038/s41597-020-0495-6) and full [CPSC 2018](https://doi.org/10.1166/jmihi.2018.2442) before training deep neural networks.
 
-## Inspiration and experimental question
+The scope of the project is intentionally narrow and does not claim state-of-the-art accuracy, label-free diagnosis, parameter-free diagnosis, or a new geometric primitive. Scoring requires a labeled reference gallery or supervised linear weights, whitening estimates empirical means, standard deviations, and a covariance matrix from an unlabeled corpus, and four scalar hyperparameters are tuned on validation data. On PTB-XL Fold 10 (`N = 2,198` records, `1,904` patients), `0p-ECG` with whitened retrieval reaches `0.9298` macro AUROC across all 71 statements (`all`), outperforming a dimensionality-matched 2,037D beat-retaining waveform baseline (`0.9074`), open-source `ECGDeli` (`0.8929`), commercial `12SL` (`0.9033`), and `Uni-G` (`0.9091`) under the same scorer and validation grid, while combining `0p-ECG + Uni-G` reaches `0.9354`. Leave-one-block-out ablations show that most of the predictive signal comes from 12-lead torso-frame clinical measurements and phase-warped leads (`torso`) together with beat-to-beat rhythm descriptors (`rhythm`), whereas 3D vectorcardiogram (`intrinsic`) geometry adds negligible marginal lift once `torso + atrial + rhythm` are already present.
 
-Boger and Doudna's `0p` showed that fast protein structure search does not require learned structural codebooks. Tools such as Foldseek train a neural VQ-VAE to compress local 3D backbone geometry into a 20-letter alphabet, which trades fine spatial detail at active sites and remote folds for string-matching speed. Instead of learning an alphabet from known structures, `0p` computes 55 continuous local C-alpha geometric invariants per residue, standardizes them in closed form against an unstructured 3D Gaussian-polymer random-walk null, aligns the continuous vectors directly, and calibrates hit probabilities with conformal risk control and Simplified Venn-Abers intervals.
+## Prior art and framing
 
-A 12-lead surface ECG is likewise a projection of a physical 3D process rather than 12 independent 1D waveforms. At first order, cardiac electrical activation and recovery trace a 3D dipole vector trajectory (the P, QRS, and T loops of the Vectorcardiogram) projected onto the torso, alongside a 5-dimensional non-dipolar residual across the 8 algebraically independent leads (`I, II, V1 to V6`) and a sequence of inter-beat intervals. We wanted to see how much of modern supervised ECG benchmark performance comes from known electrophysiology, 3D loop differential geometry, fixed wavelet scattering, and non-parametric statistical retrieval before any neural network weights are trained.
+Every core component in `0p-ECG` builds on established electrocardiography and signal-processing literature rather than introducing a new primitive. Comparing query 12-lead ECGs against a labeled reference library for clinical interpretation was developed by Gregg (2016, [doi:10.22489/cinc.2016.086-171](https://doi.org/10.22489/cinc.2016.086-171)) and Gregg, Smith, and Babaeizadeh (2019, [doi:10.1016/j.jelectrocard.2019.08.005](https://doi.org/10.1016/j.jelectrocard.2019.08.005)). Differential-geometric 3D heart-vector speed, curvature, and loop planarity on reconstructed vectorcardiograms were analyzed by Tereshchenko et al. (2015, [doi:10.1016/j.compbiomed.2015.03.001](https://doi.org/10.1016/j.compbiomed.2015.03.001)). Fixed wavelet scattering on 12-lead ECGs for arrhythmia classification was evaluated by Warrick, Lostanlen, et al. (2022, [doi:10.1088/1361-6579/ac77d1](https://doi.org/10.1088/1361-6579/ac77d1)).
 
-## What "zero learned weights" means here, and where it differs from 0p
+Modern ECG benchmarks also extend well beyond the 2021 supervised CNN baselines. Self-supervised pretraining on 12-lead ECGs (Mehari and Strodthoff, 2022, [doi:10.1016/j.compbiomed.2021.105114](https://doi.org/10.1016/j.compbiomed.2021.105114)) reaches approximately `0.927` macro AUROC on PTB-XL `all` under linear evaluation and up to `0.942` after fine-tuning. Standardized clinical feature tables on PTB-XL were released and benchmarked in PTB-XL+ (Strodthoff et al., 2023, [doi:10.1038/s41597-023-02153-8](https://doi.org/10.1038/s41597-023-02153-8)) for `Uni-G`, `12SL`, and `ECGDeli`. The goal of `0p-ECG` is to test fixed biophysical features against those feature banks and against a beat-retaining waveform baseline under identical splits, scorers, and validation grids, reporting both where fixed features help and where they fail or add no value.
 
-Unlike `0p` on protein backbones, `0p-ECG` cannot reach competitive diagnostic accuracy without empirical standardization moments estimated from an unlabeled ECG corpus. Protein backbones obey universal bond-length constraints that admit an analytical Gaussian-polymer null in closed form. Surface ECG descriptors mix incompatible physical units (millivolts, milliseconds, dimensionless curvature, and spectral power ratios) measured through variable chest geometry, and no closed-form torso-dipole equation gives their population covariance matrix.
+## Data accounting and pipeline stages
 
-To keep the accounting transparent, `0p-ECG` separates its three stages by what data each stage touches:
+Transparent accounting requires separating what data each stage touches, because surface ECG descriptors mix incompatible physical units (millivolts, milliseconds, dimensionless curvature, and spectral power) and do not admit a closed-form analytical null like protein backbone polymers in `0p`:
 
-- **Analytical feature extraction (`src/zerop_ecg/features.py`, 2,054 dimensions):** Uses zero data-fitted parameters and zero labels. It does encode fixed domain constants and hand-engineered clinical rules, including the 1990 Kors 3x8 regression matrix, fixed Butterworth filter passbands, analytical P/QRS/J/T delineation thresholds, a fixed 2-layer Morlet wavelet scattering bank, and standard cardiology formulas (such as Sokolow-Lyon and Cornell voltages).
-- **Unsupervised gallery whitening (`src/zerop_ecg/engine.py`, `UnsupervisedWhitener`):** Estimates Winsorized per-feature means and standard deviations, a shrinkage ZCA power-whitening matrix $(\Sigma_G + \lambda I)^{-1/2}$, and Cross-domain Similarity Local Scaling (CSLS) hubness offsets on the unlabeled gallery matrix (PTB-XL Folds 1 to 8, 17,418 ECGs). Fitting the index uses zero diagnostic labels and zero gradient steps. Four scalar hyperparameters (ZCA shrinkage `reg`, kernel bandwidth `temp`, outlier compression `clip = 6.0`, and CSLS neighborhood `k = 20`) were selected on Fold 9 validation before evaluating Fold 10.
-- **Non-parametric scoring and calibration (`lse_llr_scores`, `simplified_venn_abers`, `conformal_recall_threshold`):** Scores any query ECG against labeled gallery examples via a von Mises-Fisher kernel density log-likelihood ratio on the unit hypersphere, and maps scores to calibrated probability intervals `[p_lo, p_hi]` and finite-sample recall thresholds using held-out Fold 9.
+- Fixed analytical feature extraction (`src/zerop_ecg/features.py`, 2,054 dimensions): Uses zero corpus-fitted parameters and zero labels. The extractor encodes fixed domain constants and hand-engineered rules, including the Kors (1990) 3x8 VCG regression matrix, Butterworth passbands, dual-window `200 ms` and `600 ms` median baseline removal, analytical P/QRS/J/T delineation thresholds, a 2-layer Morlet wavelet scattering bank, and standard cardiology indices (such as Sokolow-Lyon and Cornell voltages).
+- Unsupervised corpus whitening (`src/zerop_ecg/engine.py`, `UnsupervisedWhitener`): Fits Winsorized per-feature means and standard deviations, a shrinkage ZCA power-whitening matrix $(\Sigma_G + \lambda I)^{-1/2}$, and Cross-domain Similarity Local Scaling (CSLS) gallery hubness offsets strictly on unlabeled PTB-XL Folds 1 to 8 (`17,418` ECGs). Zero diagnostic labels and zero gradient steps are used in the whitening stage.
+- Scorers and Fold-9 hyperparameter selection (`src/zerop_ecg/eval.py`): Every compared feature bank is evaluated under the exact same two scorers using a single shared automated Fold-9 (`2,183` ECGs) validation grid per task. Gradient-free retrieval (`UnsupervisedWhitener + CSLS + vMF LSE-LLR`) tunes `reg` in `(0.05, 0.10, 0.20, 0.50, 1.0)` and `temp` in `(0.04, 0.06, 0.08, 0.10, 0.12, 0.16, 0.20, 0.30)` with fixed `clip = 6.0` and `csls_k = 20`. The supervised linear probe fits Winsorized Z-scored L2 `LogisticRegression` (standardization fit on Folds 1 to 8 only) and tunes `C` in `(1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1.0)` on Fold 9.
 
-## How the pipeline works
+The 2,054-dimensional `0p-ECG` representation partitions into four blocks:
 
-First, `load_wfdb_ecg` and `extract_0p_ecg` resample each 12-lead recording to 250 Hz and remove baseline wander without distorting flat ST segments. A zero-phase 45 Hz low-pass filter removes high-frequency muscle noise while parallel `20 to 45 Hz` and `45 to 115 Hz` bandpass streams preserve fragmented QRS notches and narrow pacemaker spikes. Cascaded `200 ms` and `600 ms` median filters estimate respiratory baseline drift without the ringing artifacts that high-pass IIR filters introduce after tall R-waves.
+- `intrinsic` (364D): Multi-scale (`8 ms` and `24 ms`) scale-normalized 3D Kors VCG speed, curvature, torsion, angular momentum, 5D non-dipolar residual magnitude, beat-to-beat VCG IQR dispersion, loop SVD planarity and elongation, spatial QRS-T angles, and delineated global intervals (`QRS`, `PR`, `QT`, `QTc`, `JT`, `Tpeak to Tend`).
+- `torso` (1,384D): Splits cleanly into `torso_phase_warped` (848D: phase-warped 8-lead sub-beats in raw millivolts and QRS-RMS-normalized units plus oriented 3D VCG), `torso_spectral` (64D: shift-invariant 8-lead beat FFT bandpower), and `torso_clinical` (472D: 12-lead Q/R/S amplitudes, ventricular activation time, fragmented QRS notches, PQ-referenced ST levels at `J` to `J+80 ms`, T-wave polarity, `PTFV1`, coronary territory summaries, and hypertrophy formulas).
+- `atrial` (251D): Beat-by-beat QRST template subtraction across `X, Y, Z, V1, II`, followed by 2-layer Morlet wavelet scattering, `3 to 11 Hz` atrial spectral concentration and entropy, and beat-to-beat P-wave coherence.
+- `rhythm` (55D): Poincare RR interval statistics, lag 1 to 3 autocorrelations, multi-beat QRS correlation clustering with prematurity and compensatory-pause ratios, and `45 to 115 Hz` pre-QRS and pre-P pacemaker spike ratios.
 
-Second, the extractor projects the 8 independent leads through the fixed Kors (1990) matrix into the 3D Frank Vectorcardiogram trajectory $\mathbf{v}(t) = (X, Y, Z)$ and its orthogonal 5D non-dipolar residual $\mathbf{r}(t)$, detects R-peaks on 3D VCG velocity energy, aligns individual beats to the record's median QRS complex by cross-correlation, and delineates QRS onset ($t_{\text{on}}$), J-point ($t_{\text{J}}$), P-wave onset/peak/offset, T-wave peak/end, an RR-adaptive TP baseline, and a PQ-junction ST reference level.
+## PTB-XL benchmark results
 
-Third, `extract_0p_ecg` emits four biophysical feature blocks totaling 2,054 dimensions:
+### 1. Head-to-head comparison against PTB-XL+ feature banks and beat-retaining waveforms
 
-- **`intrinsic` (364D, $SO(3)$ rotation-invariant morphology):** Multi-scale (`8 ms` and `24 ms`) scale-normalized 3D VCG speed, Frenet-Serret curvature $\kappa$, torsion $\tau$, angular momentum, 5D non-dipolar residual energy, and beat-to-beat IQR dispersion phase-warped across P, QRS, and ST-T intervals, plus P/QRS/T loop singular-value ratios, spatial QRS-T and QRS-ST angles, and delineated clinical intervals (`QRS`, `PR`, `QT`, `QTc`, `JT`, `Tpeak to Tend`, and initial delta-wave slurring).
-- **`torso` (1,384D, anatomically oriented 12-lead morphology):** Phase-warped 8-lead sub-beats anchored to $t_{\text{on}}$ and $t_{\text{J}}$ (included both in raw millivolts and normalized by QRS RMS amplitude for cross-hospital gain invariance), shift-invariant 8-lead FFT bandpower ratios, and a 12-lead clinical waveform bank covering Q/R/S amplitudes, ventricular activation time, fragmented QRS notches, PQ-referenced ST levels (`J, J+20, J+40, J+60, J+80 ms`, slope, and concavity), T-wave polarity and QRS-T concordance, P-wave terminal force in V1 (`PTFV1`), coronary territory summaries, and hypertrophy indices.
-- **`atrial` (251D, atrial residual scattering and coherence):** Beat-by-beat amplitude-matched QRST template subtraction across `X, Y, Z, V1, II`, followed by Mallat's fixed 2-layer 1D Morlet wavelet scattering transform, `3 to 11 Hz` atrial spectral concentration and entropy (separating organized flutter from fibrillation), and beat-to-beat P-wave correlation.
-- **`rhythm` (55D, RR return-map, ectopy, and pacing geometry):** Poincaré RR interval invariants (`SD1`, `SD2`, `CV`, `RMSSD`, `pNN50`, `pNN100`, lag 1 to 3 autocorrelations, and bigeminy alternation ratios), multi-beat QRS correlation clustering with prematurity and compensatory-pause ratios (separating narrow premature atrial complexes from wide premature ventricular complexes), and synchronized `45 to 115 Hz` pre-QRS and pre-P pacemaker spike ratios.
+All feature banks were aligned strictly by `ecg_id` on the official patient-disjoint PTB-XL v1.0.3 split (Folds 1 to 8 gallery/train, Fold 9 validation, Fold 10 test, evaluated under the `task_len > 0` protocol of Strodthoff et al., 2021). Four `ecg_id` records are missing from `unig_features.csv` (all in Folds 6 to 8, none in Fold 9 or Fold 10), while `ecgdeli_features.csv` and `12sl_features.csv` cover all `21,799` records. Missing cells in PTB-XL+ tables were imputed using Folds 1 to 8 column medians only, dropping constant training columns and appending binary missingness indicators for columns with at least `0.2%` training-fold missingness (yielding `577D` for `ECGDeli`, `787D` for `Uni-G`, and `788D` for `12SL`).
 
-Fourth, `WhitenedZeroPIndex` standardizes and power-whitens the unlabeled gallery onto $S^{d-1}$, applies online single-query CSLS hubness reduction $S_{\text{eff}}(q, g) = S(q, g) - \frac{1}{2}(r_q + r_g)$, and scores each label $c$ by the exact full-gallery log-likelihood ratio:
+A stronger beat-retaining waveform baseline (`waveform_rich`, `2,037D`, `extract_beat_retaining_waveform`) was built to avoid the flaw of comparing against a median beat that discards ectopy and rhythm variability. The beat-retaining baseline combines the `1,200D` 12-lead median beat with `600D` beat-to-beat waveform IQR dispersion, `29D` tail dispersion and beat-to-median correlation quantiles, `192D` whole-strip 12-lead spectral power across 8 bands (`0.5 to 115 Hz`), and `16D` RR interval quantiles and variability metrics.
 
-$$\text{LLR}_c(q) = \log\left(\frac{1}{N_c^+} \sum_{i \in c^+} \exp\left(\frac{S_{\text{eff}}(q, g_i)}{\tau}\right)\right) - \log\left(\frac{1}{N_c^-} \sum_{j \in c^-} \exp\left(\frac{S_{\text{eff}}(q, g_j)}{\tau}\right)\right)$$
+Table 1a reports Fold-10 macro AUROC under gradient-free whitened retrieval (`UnsupervisedWhitener + CSLS + vMF LSE-LLR`) on all `21,799` aligned records:
 
-Users can run either a single unified 2,054-dimensional index (`WhitenedZeroPIndex` with `ALL_BLOCKS`, requiring zero task routing) or a dual index (`DualZeroPECGIndex`) that separates Morphology (`intrinsic + torso`, 1,748D) from Rhythm (`atrial + rhythm`, 306D).
+| Feature bank (retrieval scorer) | Dim | `super(5)` | `sub(23)` | `diag(44)` | `form(19)` | `rhy(12)` | `all(71)` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Median beat | 1,200 | 0.8754 | 0.9003 | 0.8649 | 0.7904 | 0.8740 | 0.8579 |
+| Beat-retaining waveform | 2,037 | 0.8944 | 0.9107 | 0.9057 | 0.8582 | 0.9506 | 0.9074 |
+| PTB-XL+ `ECGDeli` | 577 | 0.8794 | 0.9085 | 0.9087 | 0.7964 | 0.9398 | 0.8929 |
+| PTB-XL+ `Uni-G` | 787 | 0.9065 | 0.9265 | 0.9272 | 0.8269 | 0.9225 | 0.9091 |
+| PTB-XL+ `12SL` | 788 | 0.9067 | 0.9258 | 0.9310 | 0.8370 | 0.8622 | 0.9033 |
+| `0p-ECG` | 2,054 | 0.9187 | 0.9327 | 0.9298 | 0.8809 | 0.9504 | 0.9298 |
+| `0p-ECG + Uni-G` | 2,841 | 0.9201 | 0.9354 | 0.9369 | 0.8850 | 0.9545 | 0.9354 |
 
-## What we achieved
+Table 1b reports Fold-10 macro AUROC under the supervised L2 `LogisticRegression` probe on the exact same aligned records and Fold-9 tuning rule, followed by published reference numbers from Strodthoff et al. (2021, 2023) for external context (different models and training pipelines, not paired):
 
-### 1. Official 6-task PTB-XL benchmark (Fold 10)
+| Feature bank (L2 LogReg) / Published reference | Dim | `super(5)` | `sub(23)` | `diag(44)` | `form(19)` | `rhy(12)` | `all(71)` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Median beat (L2 LogReg) | 1,200 | 0.8670 | 0.8752 | 0.8447 | 0.7829 | 0.7707 | 0.8200 |
+| Beat-retaining waveform (L2 LogReg) | 2,037 | 0.8903 | 0.9103 | 0.8693 | 0.8390 | 0.8846 | 0.8723 |
+| PTB-XL+ `ECGDeli` (L2 LogReg) | 577 | 0.8734 | 0.9086 | 0.8617 | 0.7922 | 0.9343 | 0.8746 |
+| PTB-XL+ `Uni-G` (L2 LogReg) | 787 | 0.9126 | 0.9287 | 0.9285 | 0.8237 | 0.8976 | 0.9015 |
+| PTB-XL+ `12SL` (L2 LogReg) | 788 | 0.9118 | 0.9305 | 0.9305 | 0.8205 | 0.8540 | 0.8894 |
+| `0p-ECG` (L2 LogReg) | 2,054 | 0.9193 | 0.9337 | 0.9242 | 0.8626 | 0.9577 | 0.9216 |
+| `0p-ECG + Uni-G` (L2 LogReg) | 2,841 | 0.9214 | 0.9381 | 0.9273 | 0.8692 | 0.9592 | 0.9267 |
+| Published: `RF / ECGDeli(full)` (Strodthoff '23) | 531 | 0.899 | 0.883 | 0.891 | 0.776 | 0.964 | 0.864 |
+| Published: `RF / Uni-G(full)` (Strodthoff '23) | 748 | 0.921 | 0.886 | 0.907 | 0.803 | 0.945 | 0.875 |
+| Published: `RF / 12SL(full)` (Strodthoff '23) | 782 | 0.924 | 0.878 | 0.906 | 0.794 | 0.870 | 0.856 |
+| Published: `Wavelet+NN` (Strodthoff '21) | raw | 0.874 | 0.859 | 0.855 | 0.757 | 0.890 | 0.849 |
+| Published: `inception1d` (Strodthoff '21) | raw | 0.921 | 0.930 | 0.931 | 0.899 | 0.953 | 0.925 |
+| Published: `xresnet1d101` (Strodthoff '21) | raw | 0.928 | 0.929 | 0.937 | 0.896 | 0.957 | 0.925 |
 
-On all 21,799 500 Hz PTB-XL recordings (Gallery = Folds 1 to 8 with 17,418 ECGs, Validation/Calibration = Fold 9 with 2,183 ECGs, Test = Fold 10 with 2,198 ECGs), featurization finishes in `86.1 s` across 10 Apple Silicon CPU cores (`3.95 ms/ECG`), and scoring all 2,198 Fold 10 queries with the unified 2,054D index takes `0.32 s` (`0.15 ms/ECG`). Evaluated under the exact 6-task protocol of [Strodthoff et al. (2021)](https://github.com/helme/ecg_ptbxl_benchmarking) (`task_len > 0` sample selection, all classes included, 100-bootstrap 90% confidence interval half-widths in parentheses), `0p-ECG` outperforms `Wavelet+NN` by `4.4` to `12.6` percentage points across every task, matches or slightly exceeds supervised `xresnet1d101` and `inception1d` on `all(71)` and `sub(23)`, and trails `xresnet1d101` by `0.9` to `1.5` points on `rhy(12)`, `super(5)`, and `form(19)`:
+Complete-case evaluation (`21,795` records, dropping the 4 gallery ECGs absent from `Uni-G`) produces virtually identical metrics across all feature sets (for example on `all(71)`: `Uni-G` `0.9091` retrieval and `0.9016` LogReg; `ECGDeli` `0.8925` and `0.8738`; `12SL` `0.9034` and `0.8923`; `0p-ECG` `0.9298` and `0.9216`; `0p-ECG + Uni-G` `0.9354` and `0.9264`). Full complete-case numbers for all 6 tasks are recorded in `results/ptbxl_tier1_results.json`.
 
-| Method | Gradient Wts | Corpus Stats | `super(5)` | `sub(23)` | `diag(44)` | `form(19)` | `rhy(12)` | `all(71)` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Raw 12-lead beat (cosine kNN) | 0 | None | 0.864 | 0.827 | 0.752 | 0.682 | 0.717 | 0.730 |
-| Raw 12-lead beat (ZCA + CSLS + LLR) | 0 | Unsup ZCA | 0.875 | 0.892 | 0.855 | 0.783 | 0.883 | 0.848 |
-| `0p-ECG` L0: Strict 0-corpus-stats | 0 | None | 0.845 | 0.853 | 0.862 | 0.784 | 0.931 | 0.862 |
-| `0p-ECG` L1: Unsup diagonal Z-score | 0 | Unsup $O(D)$ | 0.899 | 0.912 | 0.905 | 0.845 | 0.944 | 0.905 |
-| `0p-ECG` L2a: Unified 2,054D ZCA + LLR | 0 | Unsup $O(D^2)$ | 0.918(07) | 0.934(08) | 0.934(08) | 0.881(12) | 0.945(32) | 0.930(07) |
-| `0p-ECG` L2b: Dual Morph/Rhy ZCA + LLR | 0 | Unsup $O(D^2)$ | 0.916(07) | 0.933(10) | 0.931(08) | 0.883(11) | 0.948(31) | 0.930(08) |
-| Supervised probe: L2 LogReg on `0p-ECG` | Trained | Supervised | 0.917 | 0.925 | 0.916 | 0.874 | 0.950 | 0.914 |
-| Supervised probe: MLP(256,128) on `0p-ECG` | Trained | Supervised | 0.919 | 0.892 | 0.895 | 0.862 | 0.934 | 0.875 |
-| Published: `Wavelet+NN` (Strodthoff '21) | Trained | Supervised | 0.874(07) | 0.859(16) | 0.855(15) | 0.757(29) | 0.890(24) | 0.849(13) |
-| Published: `resnet1d_wang` (Strodthoff '21) | Trained | Supervised | 0.930(05) | 0.928(10) | 0.936(08) | 0.880(15) | 0.946(10) | 0.919(08) |
-| Published: `inception1d` (Strodthoff '21) | Trained | Supervised | 0.921(06) | 0.930(10) | 0.931(09) | 0.899(22) | 0.953(13) | 0.925(08) |
-| Published: `xresnet1d101` (Strodthoff '21) | Trained | Supervised | 0.928(05) | 0.929(14) | 0.937(08) | 0.896(12) | 0.957(19) | 0.925(07) |
+Three conclusions emerge from the matched comparison. First, retaining beat-to-beat dispersion, whole-strip spectrum, and RR quantiles raises the waveform baseline sharply from `0.8579` to `0.9074` on `all(71)` retrieval and matches `0p-ECG` on `rhy(12)` retrieval (`0.9506` vs `0.9504`), cutting the gap between `0p-ECG` and a raw waveform baseline from `+7.2` points to `+2.2` points under retrieval (`+4.9` points under L2 LogReg). Second, `0p-ECG` beats `Uni-G`, `12SL`, and `ECGDeli` on `all(71)`, `super(5)`, `form(19)`, and `rhy(12)` under both scorers, whereas commercial `12SL` (`0.9310` retrieval, `0.9305` LogReg) and `Uni-G` (`0.9272`, `0.9285`) match or slightly exceed `0p-ECG` (`0.9298`, `0.9242`) on the 44 fine diagnostic morphology classes (`diag(44)`). Third, concatenating `0p-ECG + Uni-G` improves over both feature sets individually across all 6 tasks (`0.9354` on `all(71)` retrieval, `0.9369` on `diag(44)`), showing that clinical commercial measurements and `0p-ECG` descriptors carry complementary information.
 
-The progression from `L0` to `L2a` isolates why our first unwhitened prototype (`v1`, `0.867` on 5 superclasses and `0.842` on subclasses) stalled. Before standardization (`L0`), large-variance features dominate Euclidean and cosine dot products, collapsing the 230-dimensional wavelet scattering block into a narrow cone (mean pairwise cosine `0.919`, effective rank `4.7`). Diagonal Winsorized Z-scoring (`L1`) lifts `all(71)` from `0.862` to `0.905`, and full shrinkage ZCA whitening (`L2a`) lifts `all(71)` to `0.930` while also outperforming identically whitened raw 12-lead median beats (`0.848`) by `+8.2` percentage points.
+### 2. Unconfounded metric ablation ladder
 
-Non-parametric log-likelihood ratio scoring also outperforms supervised logistic regression and a 2-layer MLP trained on the exact same 2,054 features whenever the label space has a long rare-class tail (`all(71)`: `0.930` vs `0.914` LogReg and `0.875` MLP; `sub(23)`: `0.934` vs `0.925` LogReg). Normalizing the positive kernel density separately by $1 / N_c^+$ treats a rare condition with 13 gallery examples (`PMI`, Fold 10 AUROC `0.985`) or 64 gallery examples (`WPW`, `0.921`) symmetrically with a 7,596-example class (`NORM`, `0.936`), whereas multi-label cross-entropy heads underfit low-prevalence labels. Across individual clinical categories on Fold 10 (all 2,198 ECGs), `0p-ECG` reaches `0.998` on `CLBBB`, `0.997` on `CRBBB`, `0.994` on `PVC`, `0.991` on `STACH`, `0.983` on `AFIB` (`0.933` AUPRC), `0.981` on `RVH` and `IRBBB`, `0.977` on `PAC`, `0.974` on `PACE`, and `0.960` on `AMI` and `LAFB/LPFB`.
+Fixing two confounds from commit `255d68a` (where `L0` still applied `csls_k = 20` gallery neighbor offsets and `L0`/`L1` used a separate morphology/rhythm split rather than the unified vector) isolates each whitening component on the unified 2,054D `0p-ECG` vector with `temp` (and `reg` at `L2`) chosen by the same Fold-9 grid at every step:
 
-### 2. Calibration, conformal recall control, and few-shot retrieval
+| Metric step (unified 2,054D `0p-ECG`) | Corpus stats | `super(5)` | `sub(23)` | `diag(44)` | `form(19)` | `rhy(12)` | `all(71)` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `L0a`: Raw cosine + LSE-LLR (`csls_k = 0`) | None | 0.8207 | 0.8580 | 0.8548 | 0.7763 | 0.8679 | 0.8433 |
+| `L0b`: + CSLS (`csls_k = 20`) | Hubness only | 0.8220 | 0.8589 | 0.8543 | 0.7798 | 0.8733 | 0.8455 |
+| `L1`: + Winsorized diagonal Z-score | Unsup $O(D)$ | 0.9003 | 0.9116 | 0.9056 | 0.8389 | 0.9076 | 0.8978 |
+| `L2`: + ZCA power-whitening | Unsup $O(D^2)$ | 0.9187 | 0.9327 | 0.9298 | 0.8809 | 0.9504 | 0.9298 |
 
-Calibrating `0p-ECG` log-likelihood ratios on Fold 9 produces well-calibrated probabilities and finite-sample sensitivity guarantees on Fold 10 without retraining:
+Almost the entire metric gain comes from unlabeled corpus standardization (`+5.23` points on `all(71)` from `L0b` to `L1`) and shrinkage ZCA covariance whitening (`+3.20` points from `L1` to `L2`, including `+4.28` on `rhy(12)` and `+4.20` on `form(19)`). Adding CSLS alone before standardization adds only `+0.22` points on `all(71)`.
 
-| Class | Fold 10 AUROC | ECE (10-bin) | Mean Venn-Abers Width | Target >=90% Recall -> Empirical Recall (FPR) |
-| :--- | :---: | :---: | :---: | :---: |
-| `NORM` | 0.934 | 0.021 | 0.0168 | 90.2% (18.9% FPR) |
-| `MI` | 0.907 | 0.015 | 0.0134 | 88.0% (23.8% FPR) |
-| `STTC` | 0.922 | 0.020 | 0.0135 | 87.1% (18.3% FPR) |
-| `CD` | 0.914 | 0.012 | 0.0146 | 86.9% (22.1% FPR) |
-| `HYP` | 0.894 | 0.014 | 0.0131 | 87.0% (27.1% FPR) |
-| `AFIB` | 0.983 | 0.007 | 0.0089 | 92.8% (1.9% FPR) |
+### 3. Single-block and leave-one-block-out feature ablations
 
-Because the whitened index requires zero labels to build, new diagnostic categories can be queried immediately from a handful of labeled examples. Keeping the unlabeled gallery whitener fixed and revealing only 10 or 25 positive labels (against 500 random negatives, averaged over 5 seeds) recovers `0.940` (10-shot) and `0.985` (25-shot) AUROC on `CLBBB`, `0.945` and `0.984` on `CRBBB`, `0.858` and `0.905` on `WPW`, and `0.895` and `0.871` on `AFLT`.
+Evaluating each feature block alone, splitting `torso` into its three sub-blocks, and dropping one block at a time from the full 2,054D vector directly tests which descriptors drive accuracy under both whitened retrieval and L2 `LogisticRegression`:
 
-### 3. Cross-hospital zero-shot transfer (German PTB-XL to Chinese CPSC 2018)
-
-To test out-of-hospital generalization, we queried all 999 complete 12-lead recordings in shard `g1` of CPSC 2018 (collected across 11 Chinese hospitals, [Liu et al., 2018](https://doi.org/10.1166/jmihi.2018.2442)) directly against the 17,418-ECG German PTB-XL gallery (`0.20 s` total query time, single-query online inference, whitener fit strictly on German Folds 1 to 8). We also trained supervised L2 logistic regression and a 2-layer MLP on the same German PTB-XL Folds 1 to 8 (regularization selected on Fold 9) to compare non-parametric retrieval directly against supervised classifiers under identical domain shift:
-
-| CPSC 2018 Class | Gallery n | Test n | Raw kNN | Raw LLR | `0p` Uni | `0p` Dual | Sup LogReg | Sup MLP | `0p` AUPRC |
+| Feature subset | Dim | Ret `super` | Ret `diag` | Ret `form` | Ret `rhy` | Ret `all` | LR `super` | LR `rhy` | LR `all` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `CLBBB` (Left BBB) | 428 | 30 | 0.980 | 0.998 | 0.997 | 0.997 | 0.993 | 0.966 | 0.956 |
-| `AFIB` (Atrial Fib) | 1,211 | 180 | 0.843 | 0.960 | 0.990 | 0.992 | 0.988 | 0.987 | 0.969 |
-| `RBBB` (Comp/Incomp) | 1,326 | 270 | 0.957 | 0.970 | 0.988 | 0.987 | 0.978 | 0.979 | 0.969 |
-| `PVC` (Prem Ventric) | 915 | 102 | 0.540 | 0.601 | 0.926 | 0.934 | 0.928 | 0.920 | 0.779 |
-| `1AVB` (1st-deg AVB) | 634 | 102 | 0.534 | 0.895 | 0.912 | 0.896 | 0.935 | 0.888 | 0.751 |
-| `PAC` (Prem Atrial) | 318 | 99 | 0.548 | 0.647 | 0.909 | 0.903 | 0.876 | 0.857 | 0.668 |
-| `NORM` (Sinus Normal) | 7,596 | 135 | 0.841 | 0.848 | 0.885 | 0.872 | 0.876 | 0.870 | 0.551 |
-| `STD` (ST Depression) | 807 | 114 | 0.649 | 0.663 | 0.642 | 0.640 | 0.709 | 0.713 | 0.165 |
-| `STE` (ST Elevation) | 22 | 31 | 0.538 | 0.544 | 0.577 | 0.594 | 0.603 | 0.367 | 0.095 |
-| Macro Mean (all 9) | | | 0.714 | 0.792 | 0.870 | 0.868 | 0.876 | 0.839 | |
+| Full `0p-ECG` | 2,054 | 0.9187 | 0.9298 | 0.8809 | 0.9504 | 0.9298 | 0.9193 | 0.9577 | 0.9216 |
+| Only `intrinsic` (3D VCG) | 364 | 0.8712 | 0.8625 | 0.8098 | 0.9109 | 0.8685 | 0.8654 | 0.9097 | 0.8420 |
+| Only `torso` | 1,384 | 0.9164 | 0.9282 | 0.8363 | 0.8482 | 0.9021 | 0.9176 | 0.8446 | 0.8859 |
+| Only `torso_clinical` | 472 | 0.9117 | 0.9229 | 0.8256 | 0.8523 | 0.8945 | 0.9153 | 0.8441 | 0.8813 |
+| Only `torso_phase_warped` | 848 | 0.8960 | 0.8929 | 0.7968 | 0.8281 | 0.8698 | 0.8919 | 0.7735 | 0.8515 |
+| Only `torso_spectral` | 64 | 0.8403 | 0.8147 | 0.7274 | 0.6913 | 0.7794 | 0.8125 | 0.7188 | 0.7571 |
+| Only `atrial` | 251 | 0.8186 | 0.7729 | 0.7586 | 0.9270 | 0.8013 | 0.8045 | 0.9146 | 0.7900 |
+| Only `rhythm` | 55 | 0.7522 | 0.7333 | 0.6949 | 0.9318 | 0.7613 | 0.7494 | 0.9322 | 0.7511 |
+| `0p-ECG - intrinsic` | 1,690 | 0.9186 | 0.9331 | 0.8719 | 0.9496 | 0.9293 | 0.9186 | 0.9512 | 0.9156 |
+| `0p-ECG - torso` | 670 | 0.8826 | 0.8628 | 0.8158 | 0.9493 | 0.8784 | 0.8777 | 0.9477 | 0.8656 |
+| `0p-ECG - atrial` | 1,803 | 0.9178 | 0.9338 | 0.8831 | 0.9553 | 0.9329 | 0.9186 | 0.9521 | 0.9202 |
+| `0p-ECG - rhythm` | 1,999 | 0.9184 | 0.9298 | 0.8749 | 0.9249 | 0.9250 | 0.9193 | 0.9356 | 0.9150 |
 
-`0p-ECG Unified` (`0.870` macro AUROC) beats raw waveform retrieval (`0.714` cosine kNN, `0.792` whitened LLR) by `+15.6` and `+7.8` percentage points, and outperforms the supervised 2-layer MLP (`0.839`), which collapses to `0.367` on `STE` because PTB-XL Folds 1 to 8 only contain 22 positive `STE_` examples. Supervised L2 logistic regression on the `0p-ECG` features edges out non-parametric retrieval overall (`0.876` vs `0.870`). Non-parametric retrieval wins on 6 of the 9 classes (`NORM`, `AFIB`, `CLBBB`, `RBBB`, `PAC`, and `PVC`), whereas logistic regression wins on `1AVB` (`0.935` vs `0.912`) and `STD` (`0.709` vs `0.642`) by isolating single diagnostic coordinates without dilution from unrelated whole-beat features.
+The leave-one-block-out ablations revise the role of 3D VCG geometry in `0p-ECG`. Dropping `torso` causes the largest collapse (`-0.0514` on `all(71)` retrieval and `-0.0560` on LogReg), and inside `torso` the 472D 12-lead clinical measurement bank (`0.8945` retrieval, `0.8813` LogReg) outperforms both the 848D phase-warped leads (`0.8698`, `0.8515`) and the 364D 3D VCG `intrinsic` block (`0.8685`, `0.8420`). Dropping `rhythm` hurts `rhy(12)` by `-0.0255` under retrieval and `-0.0221` under LogReg. By contrast, dropping `intrinsic` leaves whitened retrieval essentially unchanged (`0.9298` vs `0.9293` on `all(71)`, `0.9187` vs `0.9186` on `super(5)`, and slightly better without `intrinsic` on `diag(44)` at `0.9331` vs `0.9298`), while adding a modest `+0.0060` lift on `all(71)` under L2 LogReg. Dropping `atrial` on PTB-XL actually improves whitened retrieval slightly (`0.9329` vs `0.9298` on `all(71)` and `0.9553` vs `0.9504` on `rhy(12)`), indicating that isotropic ZCA retrieval pays a dilution penalty for 230 noisy wavelet scattering coordinates on in-distribution PTB-XL.
 
-### 4. Out-of-distribution signal diagnostics (and a CSLS pitfall)
+### 4. Paired patient-clustered bootstrap uncertainty (PTB-XL Fold 10)
 
-Auditing corrupted inputs revealed a subtle failure mode of hyperspherical retrieval that `WhitenedZeroPIndex.ood_diagnostics()` now corrects. Projecting whitened vectors onto the unit sphere $S^{d-1}$ discards their radial Mahalanobis norm $\|\tilde{z} W\|_2$, and CSLS subtracts half of the query's mean top-20 similarity ($\frac{1}{2} r_q$). When a corrupted non-ECG signal has low cosine similarity to all gallery records, $r_q$ is near zero, so subtracting $\frac{1}{2} r_q$ artificially inflates its CSLS score (`1 uV` near-flatline noise lands at the `66.9th` percentile of real ECGs under `max_CSLS`, and rail saturation lands at the `65.2th` percentile). Evaluating the pre-projection whitened Mahalanobis radius before L2 normalization cleanly separates every tested corruption from real Fold 10 clinical recordings (real median `18.34`, 95th percentile `35.02`, 99th percentile `47.97`). Under the radial metric, `1 uV` flatline noise scores `52.60` (`99.4th` percentile), 60 Hz hum + drift scores `65.08` (`100.0th`), 50 Hz hum scores `122.75` (`100.0th`), 0.5 mV white noise scores `122.33` (`100.0th`), and square-wave saturation scores `151.58` (`100.0th`).
+Paired bootstrap confidence intervals (`1,000` resamples clustered by `patient_id` across `1,904` Fold-10 patients) test whether each head-to-head difference exceeds patient sampling noise:
 
-## Remaining gaps and where the protein analogy breaks
+| Comparison (A minus B) | Scorer | `super(5)` delta [95% CI] | `diag(44)` delta [95% CI] | `rhy(12)` delta [95% CI] | `all(71)` delta [95% CI] |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `0p-ECG` vs Beat-retaining waveform | Ret | +0.0243 [+0.0199, +0.0291] | +0.0241 [+0.0074, +0.0399] | -0.0002 [-0.0176, +0.0166] | +0.0223 [+0.0107, +0.0334] |
+| `0p-ECG` vs Beat-retaining waveform | LR | +0.0289 [+0.0238, +0.0344] | +0.0550 [+0.0287, +0.0662] | +0.0731 [+0.0155, +0.1357] | +0.0493 [+0.0312, +0.0592] |
+| `0p-ECG` vs `Uni-G` | Ret | +0.0122 [+0.0078, +0.0171] | +0.0025 [-0.0118, +0.0143] | +0.0278 [+0.0047, +0.0487] | +0.0207 [+0.0086, +0.0291] |
+| `0p-ECG` vs `Uni-G` | LR | +0.0067 [+0.0019, +0.0111] | -0.0043 [-0.0184, +0.0125] | +0.0602 [+0.0179, +0.0967] | +0.0201 [+0.0065, +0.0331] |
+| `0p-ECG` vs `ECGDeli` | Ret | +0.0393 [+0.0336, +0.0454] | +0.0211 [+0.0095, +0.0345] | +0.0105 [-0.0069, +0.0276] | +0.0369 [+0.0263, +0.0469] |
+| `0p-ECG` vs `12SL` | Ret | +0.0120 [+0.0071, +0.0168] | -0.0013 [-0.0150, +0.0122] | +0.0882 [+0.0469, +0.1220] | +0.0264 [+0.0137, +0.0377] |
+| `0p-ECG + Uni-G` vs `0p-ECG` | Ret | +0.0014 [-0.0004, +0.0032] | +0.0072 [-0.0000, +0.0177] | +0.0042 [+0.0001, +0.0104] | +0.0056 [+0.0010, +0.0123] |
+| `0p-ECG` vs `0p-ECG - intrinsic` | Ret | +0.0001 [-0.0010, +0.0013] | -0.0034 [-0.0121, +0.0035] | +0.0007 [-0.0030, +0.0061] | +0.0005 [-0.0062, +0.0049] |
+| `0p-ECG` vs `0p-ECG - intrinsic` | LR | +0.0006 [-0.0007, +0.0021] | +0.0031 [-0.0012, +0.0069] | +0.0065 [-0.0052, +0.0241] | +0.0060 [+0.0004, +0.0107] |
+| `0p-ECG` vs `0p-ECG - torso` | Ret | +0.0361 [+0.0312, +0.0416] | +0.0669 [+0.0507, +0.0811] | +0.0010 [-0.0058, +0.0088] | +0.0514 [+0.0408, +0.0604] |
+| `0p-ECG` vs `0p-ECG - rhythm` | Ret | +0.0003 [-0.0003, +0.0010] | -0.0000 [-0.0015, +0.0015] | +0.0255 [+0.0086, +0.0426] | +0.0048 [+0.0017, +0.0081] |
+| `0p-ECG` Retrieval vs L2 LogReg | Ret-LR | -0.0005 [-0.0034, +0.0024] | +0.0055 [-0.0110, +0.0177] | -0.0074 [-0.0209, +0.0038] | +0.0082 [-0.0036, +0.0172] |
+| `Uni-G` Retrieval vs L2 LogReg | Ret-LR | -0.0061 [-0.0092, -0.0030] | -0.0013 [-0.0068, +0.0076] | +0.0250 [-0.0225, +0.0734] | +0.0076 [-0.0018, +0.0171] |
 
-1. **Why `0p` beats Foldseek on proteins while `0p-ECG` still trails 1D CNNs on broad waveform classes:** Foldseek discretizes exact 3D atomic coordinates into 20 VQ-VAE tokens, so `0p` wins by eliminating quantization error on exact geometry. Supervised 1D ECG networks (`xresnet1d101`, `inception1d`) operate directly on continuous 12-lead voltage arrays with no quantization bottleneck, and surface ECG potentials are noisy volume-conductor projections through lungs, ribs, and adipose tissue where a 3D dipole plus low-order beat summaries do not capture 100% of the signal.
-2. **Beat-summary compression and missing demographic context account for the remaining `1.0` to `1.6` point PTB-XL gap:** Because `0p-ECG` (`0.918` on `super(5)`, `0.883` on `form(19)`) already matches or exceeds supervised logistic regression (`0.917`, `0.874`) and a 2-layer MLP (`0.919`, `0.862`) fit on the exact same 2,054 features, the remaining deficit to `xresnet1d101` (`0.928` on `super(5)`, `0.896` on `form(19)`) is a representation limit rather than a retrieval limit. Specifically, `IVCD` (`0.769` AUROC) and `NST_` (`0.827`) are heterogeneous catch-all exclusion diagnoses with subtle lead-specific slurring lost in median-beat phase warping, and left ventricular hypertrophy (`HYP 0.896`) and ST/QT thresholds depend physiologically on patient age and sex, which `0p-ECG` currently omits.
-3. **Isotropic similarity vs single-coordinate rules:** Unsupervised ZCA gives equal variance to all 2,054 decorrelated directions. When a diagnosis hinges on a single interval regardless of ventricular morphology (such as PR prolongation in `1AVB` co-occurring with bundle branch block), whole-vector similarity averages signal with 2,050 irrelevant coordinates, whereas a sparse supervised linear weight vector isolates the relevant coordinate directly.
-4. **Cross-dataset clinical label ontology mismatch (`STD` and `STE`):** On CPSC 2018 `STD` vs `NORM` alone, a single untrained biophysical feature (`-min(st_j60)`) reaches `0.899` AUROC (`-0.043 mV` median in `STD` vs `-0.007 mV` in `NORM`). One-vs-rest zero-shot AUROC drops to `0.642` on `STD` and `0.594` on `STE` because CPSC 2018 `RBBB` (`-0.046 mV`), `AFIB` (`-0.060 mV`), and `CLBBB` (`-0.096 mV` / `+0.342 mV`) have deeper secondary ST shifts than primary `STD` without carrying an `STD` or `STE` label, whereas PTB-XL frequently co-labels secondary `STD_` and only annotates `22` of `17,418` gallery ECGs with the `STE_` form code.
+On PTB-XL Fold 10, `0p-ECG` retrieval vs L2 `LogisticRegression` has a positive point difference on `all(71)` (`+0.0082`), though its 95% confidence interval crosses zero (`[-0.0036, +0.0172]`), while retrieval significantly beats LogReg on `form(19)` (`+0.0182 [+0.0020, +0.0376]`), `ECGDeli` (`+0.0184 [+0.0022, +0.0268]`), `12SL` (`+0.0140 [+0.0047, +0.0198]`), and `Beat-retaining waveform` (`+0.0352 [+0.0152, +0.0469]`). On `super(5)`, L2 LogReg significantly outperforms retrieval on `Uni-G` (`-0.0061 [-0.0092, -0.0030]`) and `12SL` (`-0.0051 [-0.0080, -0.0019]`) and ties retrieval on `0p-ECG` (`-0.0005`).
 
-## What to derive from this experiment
+## Full CPSC 2018 cross-hospital zero-shot validation (6,877 records)
 
-First, run a linear probe alongside any untrained retrieval prototype before concluding that handcrafted or biophysical features lack expressive power. After our initial 20-minute build (`v1`), unweighted cosine kNN scored `0.867` on PTB-XL superclasses and `0.842` on subclasses, which looked like a fundamental limit of dipole geometry. Running a 1-minute regularized linear probe on those exact cached features jumped subclass AUROC by `+6.9` percentage points (`0.842` to `0.911`), proving that feature scale anisotropy and cross-modality dilution were hiding signal that was already extracted.
+Expanding external validation from the single `g1` shard (`999` records) to all seven CPSC 2018 shards (`g1` through `g7`, `6,877` ECGs across 11 Chinese hospitals) tests zero-shot cross-hospital transfer from German PTB-XL Folds 1 to 8 (`17,418` ECGs). Zero Chinese CPSC 2018 recordings are touched during whitening, standardization, or hyperparameter selection; all `reg`, `temp`, and `C` grids are selected strictly on German PTB-XL Fold 9. Featurizing all `6,877` CPSC 2018 ECGs takes `30.4 s` across 10 CPU cores (`4.4 ms/ECG`).
 
-Second, unsupervised ZCA whitening plus class-conditional kernel density ratios (`lse_llr_scores`) provide a fast, calibrated CPU baseline for clinical time-series repositories, particularly in the rare-disease tail (`all` 71 PTB-XL statements: `0.930`, 10-shot `CLBBB`/`CRBBB`: `0.94+`, zero-shot cross-hospital `AFIB`: `0.992`). Every prediction links back to inspectable nearest-neighbor ECGs, explicit interval and millivolt measurements, Venn-Abers uncertainty bounds, and pre-projection Mahalanobis OOD percentiles.
+Table 2a reports per-class and macro-averaged AUROC and AUPRC across all 9 CPSC 2018 classes:
 
-Third, biophysical feature extraction and supervised learning complement rather than exclude each other. Fitting a lightweight L2 logistic regression head on `0p-ECG`'s 2,054 interpretable features takes seconds on CPU, reaches `0.876` zero-shot cross-hospital macro AUROC on CPSC 2018 (`0.935` on `1AVB`), and avoids black-box failure modes while keeping every weight tied to a named electrophysiological quantity.
+| CPSC 2018 class | Test n | MedBeat Ret | BeatRet Ret | `0p` Ret | `0p -int` Ret | BeatRet LR | `0p` LR | `0p -int` LR |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `NORM` (Sinus Normal) | 918 | 0.880/0.499 | 0.904/0.595 | 0.918/0.657 | 0.916/0.649 | 0.899/0.515 | 0.908/0.593 | 0.908/0.587 |
+| `AFIB` (Atrial Fib) | 1,221 | 0.959/0.871 | 0.981/0.931 | 0.987/0.953 | 0.987/0.957 | 0.973/0.877 | 0.984/0.947 | 0.985/0.950 |
+| `CLBBB` (Left BBB) | 236 | 0.966/0.869 | 0.965/0.863 | 0.981/0.869 | 0.982/0.885 | 0.955/0.832 | 0.958/0.817 | 0.958/0.820 |
+| `RBBB` (Comp/Incomp) | 1,857 | 0.970/0.934 | 0.979/0.950 | 0.987/0.961 | 0.986/0.958 | 0.972/0.930 | 0.982/0.951 | 0.983/0.952 |
+| `1AVB` (1st-deg AVB) | 722 | 0.916/0.746 | 0.897/0.684 | 0.933/0.691 | 0.929/0.726 | 0.906/0.570 | 0.948/0.714 | 0.943/0.706 |
+| `STD` (ST Depression) | 869 | 0.654/0.167 | 0.646/0.182 | 0.654/0.180 | 0.647/0.177 | 0.692/0.186 | 0.746/0.225 | 0.737/0.214 |
+| `STE` (ST Elevation) | 220 | 0.521/0.054 | 0.531/0.057 | 0.523/0.053 | 0.534/0.055 | 0.670/0.102 | 0.639/0.109 | 0.651/0.099 |
+| `PAC` (Prem Atrial) | 616 | 0.587/0.118 | 0.868/0.455 | 0.901/0.620 | 0.898/0.633 | 0.827/0.329 | 0.887/0.492 | 0.890/0.506 |
+| `PVC` (Prem Ventric) | 700 | 0.566/0.138 | 0.922/0.709 | 0.931/0.779 | 0.931/0.771 | 0.921/0.676 | 0.932/0.734 | 0.933/0.737 |
+| Macro Mean (all 9) | 6,877 | 0.780/0.488 | 0.855/0.603 | 0.868/0.640 | 0.868/0.646 | 0.868/0.557 | 0.887/0.620 | 0.887/0.619 |
+
+Cells show `AUROC/AUPRC`. Table 2b summarizes full-cohort (`N = 6,877`) leave-one-block-out ablations and paired record-level bootstrap differences (`1,000` resamples):
+
+| CPSC 2018 comparison (A minus B) | Retrieval macro AUROC (AUPRC) | Retrieval delta AUROC [95% CI] | LogReg macro AUROC (AUPRC) | LogReg delta AUROC [95% CI] |
+| :--- | :---: | :---: | :---: | :---: |
+| `0p-ECG` vs Beat-retaining waveform | 0.8684 (0.6402) vs 0.8549 (0.6030) | +0.0135 [+0.0082, +0.0186] | 0.8872 (0.6202) vs 0.8683 (0.5574) | +0.0189 [+0.0130, +0.0241] |
+| `0p-ECG` vs Median beat | 0.8684 (0.6402) vs 0.7800 (0.4884) | +0.0884 [+0.0822, +0.0949] | 0.8872 (0.6202) vs 0.7810 (0.4423) | +0.1061 [+0.0986, +0.1127] |
+| `0p-ECG` vs `0p-ECG - intrinsic` | 0.8684 (0.6402) vs 0.8678 (0.6457) | +0.0006 [-0.0018, +0.0030] | 0.8872 (0.6202) vs 0.8875 (0.6191) | -0.0003 [-0.0031, +0.0023] |
+| `0p-ECG` vs `0p-ECG - torso` | 0.8684 (0.6402) vs 0.8688 (0.6254) | -0.0004 [-0.0046, +0.0037] | 0.8872 (0.6202) vs 0.8925 (0.6025) | -0.0053 [-0.0100, -0.0007] |
+| `0p-ECG` vs `0p-ECG - atrial` | 0.8684 (0.6402) vs 0.8647 (0.6380) | +0.0037 [+0.0014, +0.0057] | 0.8872 (0.6202) vs 0.8724 (0.5954) | +0.0148 [+0.0110, +0.0182] |
+| `0p-ECG` vs `0p-ECG - rhythm` | 0.8684 (0.6402) vs 0.8572 (0.6039) | +0.0112 [+0.0092, +0.0134] | 0.8872 (0.6202) vs 0.8735 (0.5867) | +0.0137 [+0.0107, +0.0168] |
+| `0p-ECG` Retrieval vs LogReg | 0.8684 (0.6402) vs 0.8872 (0.6202) | -0.0187 [-0.0237, -0.0136] | | |
+
+External validation across all `6,877` CPSC 2018 records reveals four clear patterns. First, source-trained L2 `LogisticRegression` beats whitened retrieval significantly on macro AUROC (`0.8872` vs `0.8684`, `delta = -0.0187 [-0.0237, -0.0136]` for retrieval minus LogReg) because linear weights isolate single-coordinate ST and PR shifts on `STD` (`0.746` vs `0.654`), `STE` (`0.639` vs `0.523`), and `1AVB` (`0.948` vs `0.933`). Second, whitened retrieval retains higher macro AUPRC (`0.6402` vs `0.6202`) and wins AUPRC on 6 of 9 classes (`NORM`, `AFIB`, `CLBBB`, `RBBB`, `PAC`, and `PVC`), including a `+0.128` AUPRC margin on `PAC` (`0.620` vs `0.492`). Third, `0p-ECG` beats the beat-retaining waveform baseline significantly under both retrieval (`+0.0135` AUROC, `+0.0372` AUPRC) and LogReg (`+0.0189` AUROC, `+0.0628` AUPRC). Fourth, out-of-hospital leave-one-block-out ablations confirm zero marginal lift from `intrinsic` (`+0.0006` retrieval, `-0.0003` LogReg), solid transfer lift from `rhythm` (`+0.0112` retrieval, `+0.0137` LogReg), and a positive out-of-hospital reversal for `atrial` (`+0.0037` retrieval, `+0.0148` LogReg). Dropping `torso` raises macro AUROC on `STE` (which has only 22 positive gallery records in German PTB-XL, causing the 1,384D oriented `torso` block to overfit `STE` at `0.639` vs `0.758` LogReg), while keeping `torso` improves AUROC and AUPRC on `NORM`, `CLBBB`, `RBBB`, `1AVB`, and `STD` (overall macro AUPRC `+0.015` retrieval, `+0.018` LogReg).
+
+## Calibration, few-shot retrieval, and OOD diagnostics
+
+Calibrating unified 2,054D `0p-ECG` log-likelihood ratios on Fold 9 produces well-calibrated probabilities and practical sensitivity thresholds on Fold 10 without retraining:
+
+| Class | Fold 10 AUROC | ECE (10-bin) | Mean Venn-Abers width | Target >=90% recall -> empirical recall (FPR) |
+| :--- | :---: | :---: | :---: | :---: |
+| `NORM` | 0.9317 | 0.0226 | 0.0139 | 90.7% (19.5% FPR) |
+| `MI` | 0.9001 | 0.0169 | 0.0134 | 88.4% (25.2% FPR) |
+| `STTC` | 0.9221 | 0.0164 | 0.0152 | 89.3% (19.2% FPR) |
+| `CD` | 0.9127 | 0.0169 | 0.0134 | 87.1% (23.2% FPR) |
+| `HYP` | 0.8912 | 0.0111 | 0.0124 | 89.3% (31.7% FPR) |
+| `AFIB` | 0.9842 | 0.0065 | 0.0094 | 91.5% (1.3% FPR) |
+
+Holding the unlabeled whitener fixed and revealing only 10 or 25 positive gallery labels against 500 random negatives (averaged over 5 seeds) recovers `0.9748` (10-shot) and `0.9944` (25-shot) AUROC on `CLBBB`, `0.9786` and `0.9917` on `CRBBB`, `0.8987` and `0.9074` on `WPW`, `0.9111` and `0.9126` on `AFLT`, `0.8222` and `0.9163` on `LAFB`, and `0.8250` and `0.8973` on `1AVB`.
+
+Evaluating pre-projection whitened Mahalanobis radius (`WhitenedZeroPIndex.ood_diagnostics()`) avoids an out-of-distribution pitfall of CSLS on the unit sphere. Projecting onto $S^{d-1}$ discards radial norm, and subtracting half of the query's top-20 mean similarity inflates `max_CSLS` for corrupted waveforms that have low similarity everywhere (`near_flatline_1uv` lands at the `72.4th` percentile of real Fold-10 ECGs under `max_CSLS`, and `square_wave_saturation` lands at the `82.9th` percentile). Under pre-projection Mahalanobis radius (real Fold-10 median `15.00`, 95th percentile `26.11`, 99th percentile `33.72`), every tested corruption sits in the extreme tail: `near_flatline_1uv` scores `38.39` (`99.6th` percentile), `powerline_60hz_drift` scores `45.42` (`100.0th`), `gaussian_noise_0p5mv` scores `69.19` (`100.0th`), `powerline_50hz` scores `71.71` (`100.0th`), and `square_wave_saturation` scores `88.91` (`100.0th`).
+
+## Limitations and honest takeaways
+
+1. Fixed biophysical features are a strong CPU baseline, not a replacement for deep sequence models. Supervised 1D CNNs (`xresnet1d101`, `inception1d`) and self-supervised ECG models (Mehari and Strodthoff, 2022) still outperform `0p-ECG` on broad diagnostic superclasses, heterogeneous form codes (`form(19)` `0.8809` vs `0.899`), and fine-tuned `all(71)` (`0.942` for fine-tuned CPC vs `0.9298` for `0p-ECG`).
+2. Twelve-lead clinical measurements and rhythm geometry carry the feature set, not 3D VCG curvature alone. Leave-one-block-out ablations on both PTB-XL (`+0.0005` retrieval) and full CPSC 2018 (`+0.0006` retrieval, `-0.0003` LogReg) show that `intrinsic` 3D VCG invariants add essentially zero marginal lift once `torso + atrial + rhythm` are present.
+3. Retrieval and linear probing trade off depending on label rarity and domain shift. Whitened vMF LSE-LLR retrieval handles rare labels cleanly without re-fitting and leads on PTB-XL `form(19)` and full CPSC 2018 macro AUPRC (`0.6402` vs `0.6202`), whereas source-trained L2 `LogisticRegression` wins significantly on full CPSC 2018 macro AUROC (`0.8872` vs `0.8684`) and on PTB-XL `super(5)` for `Uni-G` and `12SL` by isolating individual diagnostic coordinates without isotropic dilution.
+4. Cross-hospital label ontology mismatch remains the main bottleneck on `STD` and `STE`. PTB-XL Folds 1 to 8 include only `22` positive `STE_` annotations and frequently co-label secondary ST depression alongside bundle branch block or atrial fibrillation, whereas CPSC 2018 labels primary `STD` and `STE` separately from secondary shifts in `CLBBB` and `RBBB`.
 
 ## Reproducing the results
 
-Install the package in a virtual environment (Python 3.11+, CPU only):
+Install the package in a Python 3.11+ virtual environment (CPU only) and run the unit test suite:
 
 ```bash
 python3 -m venv .venv
@@ -125,7 +190,7 @@ python3 -m venv .venv
 .venv/bin/pytest
 ```
 
-Download the open-access PhysioNet datasets (`PTB-XL 1.0.3` and `CPSC 2018` shard `g1`) into `data/`, then run both benchmark scripts:
+Download the open-access PhysioNet datasets (`PTB-XL 1.0.3`, `PTB-XL+ 1.0.1` feature tables, and `CPSC 2018` shards `g1` through `g7`) into `data/`, then run both benchmark scripts:
 
 ```bash
 .venv/bin/python scripts/download_data.py --dataset all
@@ -133,25 +198,32 @@ Download the open-access PhysioNet datasets (`PTB-XL 1.0.3` and `CPSC 2018` shar
 .venv/bin/python scripts/run_cpsc_zeroshot.py
 ```
 
-The scripts cache extracted feature matrices to `results/*.npz` (gitignored) and write full structured metrics to `results/ptbxl_tier1_results.json` and `results/cpsc2018_zeroshot_results.json`.
+The scripts cache extracted feature arrays in `results/*.npz` (gitignored), write per-record prediction archives (`ecg_id`, `patient_id`, `y_true`, and `y_score` per method and task) to `results/predictions/` (gitignored), and write tracked structured summaries and SHA-256 verification checksums to `results/ptbxl_tier1_results.json`, `results/cpsc2018_zeroshot_results.json`, and `results/predictions_manifest.json`.
 
 ## Repository layout
 
-- `src/zerop_ecg/io.py`: WFDB `.hea` + `.dat`/`.mat` 12-lead reader with canonical lead ordering and polyphase resampling.
-- `src/zerop_ecg/features.py`: Analytical 2,054D biophysical feature extractor (dual-median baseline removal, Kors 3D VCG + 5D residual, beat delineation, phase-warped 12-lead morphology, 2-layer Morlet wavelet scattering, Poincaré RR and multi-beat ectopy/pacing geometry).
-- `src/zerop_ecg/engine.py`: `UnsupervisedWhitener`, `WhitenedZeroPIndex`, `DualZeroPECGIndex`, Mahalanobis `ood_diagnostics`, Simplified Venn-Abers calibration, and Conformal Risk Control.
-- `scripts/download_data.py`: Downloader for PTB-XL v1.0.3 and CPSC 2018 `g1` from PhysioNet.
-- `scripts/run_ptbxl_benchmark.py`: Official 6-task Strodthoff et al. (2021) PTB-XL evaluation, ablations, calibration, few-shot retrieval, and OOD checks.
-- `scripts/run_cpsc_zeroshot.py`: Cross-hospital zero-shot evaluation from German PTB-XL to 999 Chinese CPSC 2018 ECGs, including supervised linear and MLP baselines.
-- `tests/test_zerop_ecg.py`: Unit tests for feature shapes, $SO(3)$ VCG rotation invariance, single-query online invariance, OOD detection, and Venn-Abers/conformal bounds.
-- `results/*.json`: Checked-in JSON benchmark outputs from `run_ptbxl_benchmark.py` and `run_cpsc_zeroshot.py`.
+- `src/zerop_ecg/io.py`: WFDB `.hea` and `.dat`/`.mat` 12-lead reader with canonical lead ordering and polyphase resampling.
+- `src/zerop_ecg/features.py`: Fixed 2,054D biophysical feature extractor (`extract_0p_ecg`), 2,037D beat-retaining waveform baseline (`extract_beat_retaining_waveform`), and `TORSO_SUBBLOCK_SLICES`.
+- `src/zerop_ecg/engine.py`: `UnsupervisedWhitener`, `WhitenedZeroPIndex` (including strict zero-corpus-statistics `standardize=False, csls_k=0`), `DualZeroPECGIndex`, Mahalanobis `ood_diagnostics`, Simplified Venn-Abers calibration, and Conformal Risk Control.
+- `src/zerop_ecg/eval.py`: Fold-1-to-8 imputation (`fit_fold_imputation`), shared Fold-9 grid tuning for retrieval and L2 `LogisticRegression`, paired cluster-level bootstrap (`paired_cluster_bootstrap_auroc`), and prediction manifest export.
+- `scripts/download_data.py`: Downloader for PTB-XL v1.0.3, PTB-XL+ v1.0.1 feature CSVs, and all 7 CPSC 2018 shards (`g1` to `g7`, 6,877 records).
+- `scripts/run_ptbxl_benchmark.py`: Aligned PTB-XL vs PTB-XL+ (`Uni-G`, `ECGDeli`, `12SL`) and beat-retaining waveform comparison, unconfounded metric ladder, single-block and leave-one-block-out ablations, paired patient-clustered bootstraps, calibration, few-shot retrieval, OOD checks, and Fold-10 prediction archive export.
+- `scripts/run_cpsc_zeroshot.py`: Full 6,877-record CPSC 2018 cross-hospital zero-shot transfer evaluation across baselines and leave-one-block-out ablations under both retrieval and L2 `LogisticRegression`, with paired record-level bootstraps and prediction export.
+- `tests/test_zerop_ecg.py`: Unit tests for feature shapes, torso sub-block partitioning, beat-retaining waveform equivalence, $SO(3)$ VCG rotation invariance, strict `L0` zero-corpus-statistics invariance, single-query online invariance, Fold-1-to-8 imputation, paired cluster bootstrap, OOD detection, and Venn-Abers/conformal bounds.
+- `results/*.json`: Checked-in JSON benchmark summaries and per-record prediction SHA-256 manifest.
 
 ## References and license
 
 - Boger, R., & Doudna, J. A. (2026). *0p: Zero-parameter biophysical protein structure search*. bioRxiv, [doi:10.64898/2026.12.03.771265](https://doi.org/10.64898/2026.12.03.771265).
-- Wagner, P., Strodthoff, N., Bousseljot, R. D., et al. (2020). *PTB-XL, a large publicly available electrocardiography dataset*. Scientific Data, 7, 154.
-- Strodthoff, N., Wagner, P., Schaeffter, T., & Samek, W. (2021). *Deep Learning for ECG Analysis: Benchmarks and Insights from PTB-XL*. IEEE Journal of Biomedical and Health Informatics, 25(5), 1519 to 1528.
+- Gregg, R. E. (2016). *Finding similar ECGs in a large 12-lead ECG database*. Computing in Cardiology, 43, [doi:10.22489/cinc.2016.086-171](https://doi.org/10.22489/cinc.2016.086-171).
+- Gregg, R. E., Smith, S. W., & Babaeizadeh, S. (2019). *12-Lead ECG interpretation by database comparison*. Journal of Electrocardiology, 57, S29 to S34, [doi:10.1016/j.jelectrocard.2019.08.005](https://doi.org/10.1016/j.jelectrocard.2019.08.005).
 - Kors, J. A., van Herpen, G., Sittig, A. C., & van Bemmel, J. H. (1990). *Reconstruction of the Frank vectorcardiogram from standard electrocardiographic leads: diagnostic comparison of different methods*. European Heart Journal, 11(12), 1083 to 1092.
-- Liu, F., Liu, C., Zhao, L., et al. (2018). *An Open Access Database for Evaluating the Algorithms of Electrocardiogram Rhythm and Morphology Abnormality Detection*. Journal of Medical Imaging and Health Informatics, 8(7), 1368 to 1373.
+- Liu, F., Liu, C., Zhao, L., et al. (2018). *An Open Access Database for Evaluating the Algorithms of Electrocardiogram Rhythm and Morphology Abnormality Detection*. Journal of Medical Imaging and Health Informatics, 8(7), 1368 to 1373, [doi:10.1166/jmihi.2018.2442](https://doi.org/10.1166/jmihi.2018.2442).
+- Mehari, T., & Strodthoff, N. (2022). *Self-supervised representation learning from 12-lead ECG data*. Computers in Biology and Medicine, 141, 105114, [doi:10.1016/j.compbiomed.2021.105114](https://doi.org/10.1016/j.compbiomed.2021.105114).
+- Strodthoff, N., Wagner, P., Schaeffter, T., & Samek, W. (2021). *Deep Learning for ECG Analysis: Benchmarks and Insights from PTB-XL*. IEEE Journal of Biomedical and Health Informatics, 25(5), 1519 to 1528, [doi:10.1109/jbhi.2020.3022989](https://doi.org/10.1109/jbhi.2020.3022989).
+- Strodthoff, N., Mehari, T., Nagel, C., Aston, P. J., Sundar, A., Graff, C., Kanters, J. K., Haverkamp, W., Dossel, O., Baer, A., Loewe, A., & Schaeffter, T. (2023). *PTB-XL+, a comprehensive electrocardiographic feature dataset*. Scientific Data, 10, 279, [doi:10.1038/s41597-023-02153-8](https://doi.org/10.1038/s41597-023-02153-8).
+- Tereshchenko, L. G., Waks, J. W., Kabir, M., Ghafoori, E., Shvilkin, A., & Josephson, M. E. (2015). *Analysis of speed, curvature, planarity and frequency characteristics of heart vector movement to evaluate the electrophysiological substrate associated with ventricular tachycardia*. Computers in Biology and Medicine, 65, 150 to 160, [doi:10.1016/j.compbiomed.2015.03.001](https://doi.org/10.1016/j.compbiomed.2015.03.001).
+- Wagner, P., Strodthoff, N., Bousseljot, R. D., Kreiseler, D., Lunze, F. I., Samek, W., & Schaeffter, T. (2020). *PTB-XL, a large publicly available electrocardiography dataset*. Scientific Data, 7, 154, [doi:10.1038/s41597-020-0495-6](https://doi.org/10.1038/s41597-020-0495-6).
+- Warrick, P. A., Lostanlen, V., Eickenberg, M., Anden, J., & Homsi, M. N. (2022). *Arrhythmia classification of 12-lead and reduced-lead electrocardiograms via recurrent networks, scattering, and phase harmonic correlation*. Physiological Measurement, 43(7), 074002, [doi:10.1088/1361-6579/ac77d1](https://doi.org/10.1088/1361-6579/ac77d1).
 
-The code in this repository is a research prototype, and it is not intended or validated for clinical diagnosis or patient care. Released under the MIT License (see `LICENSE`).
+The code in this repository is a research prototype and is not intended or validated for clinical diagnosis or patient care. Released under the MIT License (see `LICENSE`).

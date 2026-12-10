@@ -1,21 +1,34 @@
 #!/usr/bin/env python3
 """
-PTB-XL Benchmark for 0p-ECG (21,799 clinical 12-lead ECGs, 500 Hz -> 250 Hz).
+Upgraded PTB-XL Benchmark for zerop_ecg (21,799 clinical 12-lead ECGs, 500 Hz -> 250 Hz).
 Official patient-disjoint split (Wagner et al. 2020; Strodthoff et al. 2021):
-  - Gallery:     Folds 1 to 8 (17,418 ECGs)
-  - Calibration: Fold 9       ( 2,183 ECGs)
-  - Test:        Fold 10      ( 2,198 ECGs)
+  - Gallery / Train: Folds 1 to 8 (17,418 ECGs; 17,414 complete-case across PTB-XL+)
+  - Validation:      Fold 9       ( 2,183 ECGs)
+  - Test:            Fold 10      ( 2,198 ECGs)
 
 Evaluates:
-  1. Official Strodthoff et al. (2021) 6-task leaderboard protocol (task_len > 0, all classes,
-     100-sample bootstrap 90% uncertainty) across L0 (zero corpus stats), L1 (diagonal Z-score),
-     L2a (unified 2,054D ZCA + CSLS + LLR), and L2b (dual Morphology + Rhythm ZCA + CSLS + LLR).
-  2. Per-class diagnostic superclass (5), subclass (23), rhythm (12), and ectopy breakdowns.
-  3. Simplified Venn-Abers probability calibration and Conformal Risk Control (Fold 9 -> Fold 10).
-  4. Few-shot rare-class retrieval (10 and 25 labeled gallery positives, 0 gradient steps).
-  5. Out-of-distribution corrupted waveform diagnostics (pre-projection Mahalanobis radius vs CSLS).
+  1. Head-to-head comparison across all 6 official PTB-XL tasks (superdiagnostic,
+     subdiagnostic, diagnostic, form, rhythm, all) for Median beat, Beat-retaining
+     waveform, PTB-XL+ ECGDeli, PTB-XL+ Uni-G, PTB-XL+ 12SL, 0p-ECG, and 0p-ECG + Uni-G
+     under the exact same two scorers and exact same automated Fold-9 validation grids:
+       (a) Gradient-free whitened retrieval (UnsupervisedWhitener + CSLS + vMF LSE-LLR)
+       (b) Supervised regularized linear probe (L2 LogisticRegression)
+     Reported on both all 21,799 aligned records and complete-case (21,795) records.
+  2. Unconfounded metric ablation ladder on the unified 2,054D 0p-ECG vector:
+     L0a (raw cosine, csls_k=0) -> L0b (+CSLS) -> L1 (+Winsorized Z-score) -> L2 (+ZCA).
+  3. Single-block, torso sub-block, and leave-one-block-out feature ablations under both
+     whitened retrieval and L2 LogisticRegression across all 6 official tasks.
+  4. Paired patient_id-clustered bootstrap (1,000 resamples) for key head-to-head
+     comparisons on PTB-XL Fold 10.
+  5. Calibration (Simplified Venn-Abers + Conformal Recall Control), few-shot retrieval,
+     and OOD corrupted-waveform diagnostics.
+  6. Per-record Fold-10 prediction archive (results/predictions/ptbxl_fold10_predictions.npz)
+     and SHA-256 verification manifest (results/predictions_manifest.json).
 """
 
+from __future__ import annotations
+
+import argparse
 import ast
 import csv
 import json
@@ -34,35 +47,53 @@ if str(ROOT / "src") not in sys.path:
 
 from zerop_ecg.engine import (
     ALL_BLOCKS,
-    MORPH_BLOCKS,
-    RHYTHM_BLOCKS,
-    DualZeroPECGIndex,
     WhitenedZeroPIndex,
-    ZeroPECGIndex,
-    build_composite,
-    compute_gallery_hubness,
     conformal_recall_threshold,
-    csls_similarity,
-    lse_llr_scores,
     simplified_venn_abers,
 )
-from zerop_ecg.features import extract_0p_ecg
+from zerop_ecg.eval import (
+    LOGREG_C_GRID,
+    RETRIEVAL_REG_GRID,
+    RETRIEVAL_TEMP_GRID,
+    fit_fold_imputation,
+    paired_cluster_bootstrap_auroc,
+    safe_macro_auprc,
+    safe_macro_auroc,
+    save_predictions_npz,
+    tune_and_score_logreg_tasks,
+    tune_and_score_retrieval_tasks,
+    write_manifest,
+)
+from zerop_ecg.features import (
+    TORSO_SUBBLOCK_SLICES,
+    extract_0p_ecg,
+    extract_beat_retaining_waveform,
+)
 from zerop_ecg.io import load_wfdb_ecg
 
 PTBXL_DIR = ROOT / "data" / "ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3"
+PTBXL_PLUS_DIR = ROOT / "data" / "ptb-xl-plus-1.0.1" / "features"
 RESULTS_DIR = ROOT / "results"
+PRED_DIR = RESULTS_DIR / "predictions"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
 CACHE_PATH = RESULTS_DIR / "ptbxl_500hz_features.npz"
+WAVEFORM_RICH_CACHE = RESULTS_DIR / "ptbxl_waveform_rich.npz"
 
 OFFICIAL_TASKS = ["superdiagnostic", "subdiagnostic", "diagnostic", "form", "rhythm", "all"]
 
 
-def _featurize_one(rel_path: str):
+def _featurize_one(rel_path: str) -> dict[str, np.ndarray]:
     ecg, fs = load_wfdb_ecg(PTBXL_DIR / rel_path, target_fs=250.0)
     return extract_0p_ecg(ecg, fs=fs)
 
 
-def load_ptbxl_metadata():
+def _featurize_waveform_rich_one(rel_path: str) -> np.ndarray:
+    ecg, fs = load_wfdb_ecg(PTBXL_DIR / rel_path, target_fs=250.0)
+    return extract_beat_retaining_waveform(ecg, fs=fs)
+
+
+def load_ptbxl_metadata() -> tuple[list[dict], dict[str, dict]]:
     if not (PTBXL_DIR / "ptbxl_database.csv").exists():
         raise FileNotFoundError(
             f"PTB-XL dataset not found at {PTBXL_DIR}. "
@@ -87,53 +118,115 @@ def load_ptbxl_metadata():
         for row in csv.DictReader(f):
             scp = ast.literal_eval(row["scp_codes"])
             keys = set(scp.keys())
-            records.append({
-                "ecg_id": int(row["ecg_id"]),
-                "patient_id": int(float(row["patient_id"])),
-                "fold": int(row["strat_fold"]),
-                "filename_hr": row["filename_hr"],
-                "superdiagnostic": sorted({scp_meta[k]["super"] for k in keys if k in scp_meta and scp_meta[k]["super"]}),
-                "subdiagnostic": sorted({scp_meta[k]["sub"] for k in keys if k in scp_meta and scp_meta[k]["sub"]}),
-                "diagnostic": sorted({k for k in keys if k in scp_meta and scp_meta[k]["diag"]}),
-                "form": sorted({k for k in keys if k in scp_meta and scp_meta[k]["form"]}),
-                "rhythm": sorted({k for k in keys if k in scp_meta and scp_meta[k]["rhythm"]}),
-                "all": sorted({k for k in keys if k in scp_meta}),
-                "scp_codes": sorted(keys),
-            })
+            records.append(
+                {
+                    "ecg_id": int(row["ecg_id"]),
+                    "patient_id": int(float(row["patient_id"])),
+                    "fold": int(row["strat_fold"]),
+                    "filename_hr": row["filename_hr"],
+                    "superdiagnostic": sorted(
+                        {scp_meta[k]["super"] for k in keys if k in scp_meta and scp_meta[k]["super"]}
+                    ),
+                    "subdiagnostic": sorted(
+                        {scp_meta[k]["sub"] for k in keys if k in scp_meta and scp_meta[k]["sub"]}
+                    ),
+                    "diagnostic": sorted({k for k in keys if k in scp_meta and scp_meta[k]["diag"]}),
+                    "form": sorted({k for k in keys if k in scp_meta and scp_meta[k]["form"]}),
+                    "rhythm": sorted({k for k in keys if k in scp_meta and scp_meta[k]["rhythm"]}),
+                    "all": sorted({k for k in keys if k in scp_meta}),
+                    "scp_codes": sorted(keys),
+                }
+            )
     return records, scp_meta
 
 
 def featurize_or_load(records: list[dict]) -> dict[str, np.ndarray]:
     if CACHE_PATH.exists():
-        print(f"Loading cached features from {CACHE_PATH}...")
+        print(f"Loading cached 0p-ECG features from {CACHE_PATH}...", flush=True)
         z = np.load(CACHE_PATH)
-        return {k: z[k] for k in z.files}
+        arrays = {k: z[k] for k in z.files}
+    else:
+        n_workers = min(10, os.cpu_count() or 4)
+        paths = [r["filename_hr"] for r in records]
+        print(f"Featurizing {len(paths)} 500 Hz PTB-XL ECGs across {n_workers} CPU cores...", flush=True)
+        t0 = time.perf_counter()
+        keys = ["intrinsic", "torso", "atrial", "rhythm", "track", "raw_beat", "waveform_rich"]
+        out = {k: [] for k in keys}
+        with ProcessPoolExecutor(max_workers=n_workers) as ex:
+            for idx, res in enumerate(ex.map(_featurize_one, paths, chunksize=64), 1):
+                for k in keys:
+                    out[k].append(res[k])
+                if idx % 2500 == 0 or idx == len(paths):
+                    dt = time.perf_counter() - t0
+                    print(f"  {idx:5d}/{len(paths)} done ({dt:5.1f}s, {1000*dt/idx:.2f} ms/ECG wall)", flush=True)
+        arrays = {k: np.stack(v, axis=0) for k, v in out.items()}
+        np.savez(CACHE_PATH, **arrays)
 
-    n_workers = min(10, os.cpu_count() or 4)
-    paths = [r["filename_hr"] for r in records]
-    print(f"Featurizing {len(paths)} 500 Hz PTB-XL ECGs across {n_workers} CPU cores...")
-    t0 = time.perf_counter()
+    if "waveform_rich" not in arrays:
+        if WAVEFORM_RICH_CACHE.exists():
+            print(f"Loading cached beat-retaining waveform features from {WAVEFORM_RICH_CACHE}...", flush=True)
+            arrays["waveform_rich"] = np.load(WAVEFORM_RICH_CACHE)["waveform_rich"]
+        else:
+            n_workers = min(10, os.cpu_count() or 4)
+            paths = [r["filename_hr"] for r in records]
+            print(
+                f"Extracting beat-retaining waveform baseline (2,037D) for {len(paths)} PTB-XL ECGs "
+                f"across {n_workers} CPU cores...",
+                flush=True,
+            )
+            t0 = time.perf_counter()
+            vecs = []
+            with ProcessPoolExecutor(max_workers=n_workers) as ex:
+                for idx, v in enumerate(ex.map(_featurize_waveform_rich_one, paths, chunksize=64), 1):
+                    vecs.append(v)
+                    if idx % 5000 == 0 or idx == len(paths):
+                        dt = time.perf_counter() - t0
+                        print(f"  {idx:5d}/{len(paths)} done ({dt:5.1f}s)", flush=True)
+            wf_arr = np.stack(vecs, axis=0)
+            np.savez(WAVEFORM_RICH_CACHE, waveform_rich=wf_arr)
+            arrays["waveform_rich"] = wf_arr
 
-    keys = ["intrinsic", "torso", "atrial", "rhythm", "track", "raw_beat"]
-    out = {k: [] for k in keys}
-
-    with ProcessPoolExecutor(max_workers=n_workers) as ex:
-        for idx, res in enumerate(ex.map(_featurize_one, paths, chunksize=64), 1):
-            for k in keys:
-                out[k].append(res[k])
-            if idx % 2500 == 0 or idx == len(paths):
-                dt = time.perf_counter() - t0
-                print(f"  {idx:5d}/{len(paths)} done ({dt:5.1f}s, {1000*dt/idx:.2f} ms/ECG wall)")
-
-    arrays = {k: np.stack(v, axis=0) for k, v in out.items()}
-    np.savez(CACHE_PATH, **arrays)
-    total_mb = sum(a.nbytes for a in arrays.values()) / (1024 * 1024)
-    print(f"Saved {CACHE_PATH} ({total_mb:.1f} MB)")
     return arrays
 
 
-def slice_blocks(arrays: dict[str, np.ndarray], idx: np.ndarray) -> dict[str, np.ndarray]:
-    return {k: v[idx] for k, v in arrays.items()}
+def load_ptbxl_plus_table(csv_path: Path, ecg_ids: list[int]) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """
+    Load a PTB-XL+ feature CSV strictly aligned by `ecg_id` (dropping `ecg_id` from features).
+    Returns (matrix [N, D] float64 with NaN for missing cells/rows, present_mask [N] bool, col_names).
+    """
+    if not csv_path.exists():
+        raise FileNotFoundError(
+            f"PTB-XL+ feature table not found at {csv_path}. "
+            "Run `python scripts/download_data.py --dataset ptbxl_plus` first."
+        )
+    with open(csv_path, newline="") as f:
+        reader = csv.reader(f)
+        header = next(reader)
+        id_idx = header.index("ecg_id")
+        feat_cols = [c for j, c in enumerate(header) if j != id_idx]
+        n_feat = len(feat_cols)
+
+        by_id: dict[int, list[float]] = {}
+        for row in reader:
+            eid = int(float(row[id_idx]))
+            vals = []
+            for j, val in enumerate(row):
+                if j == id_idx:
+                    continue
+                if val == "" or val.lower() in ("nan", "na", "none", "null"):
+                    vals.append(np.nan)
+                else:
+                    vals.append(float(val))
+            by_id[eid] = vals
+
+    mat = np.full((len(ecg_ids), n_feat), np.nan, dtype=np.float64)
+    present = np.zeros(len(ecg_ids), dtype=bool)
+    for i, eid in enumerate(ecg_ids):
+        row_vals = by_id.get(eid)
+        if row_vals is not None:
+            mat[i] = row_vals
+            present[i] = True
+    return mat, present, feat_cols
 
 
 def build_label_matrix(records: list[dict], idx: np.ndarray, field: str, classes: list[str]) -> np.ndarray:
@@ -144,6 +237,30 @@ def build_label_matrix(records: list[dict], idx: np.ndarray, field: str, classes
             if tag in c2i:
                 Y[row_i, c2i[tag]] = 1.0
     return Y
+
+
+def build_task_specs(records: list[dict], g_idx: np.ndarray, v_idx: np.ndarray, t_idx: np.ndarray) -> dict[str, dict]:
+    specs: dict[str, dict] = {}
+    for task in OFFICIAL_TASKS:
+        classes = sorted({c for r in records for c in r[task]})
+        gm = np.array([len(records[i][task]) > 0 for i in g_idx], dtype=bool)
+        vm = np.array([len(records[i][task]) > 0 for i in v_idx], dtype=bool)
+        tm = np.array([len(records[i][task]) > 0 for i in t_idx], dtype=bool)
+        Yg = build_label_matrix(records, g_idx[gm], task, classes)
+        Yv = build_label_matrix(records, v_idx[vm], task, classes)
+        Yt = build_label_matrix(records, t_idx[tm], task, classes)
+        specs[task] = {
+            "classes": classes,
+            "gm": gm,
+            "vm": vm,
+            "tm": tm,
+            "Yg": Yg,
+            "Yv": Yv,
+            "Yt": Yt,
+            "test_patient_ids": np.array([records[i]["patient_id"] for i in t_idx[tm]], dtype=np.int64),
+            "test_ecg_ids": np.array([records[i]["ecg_id"] for i in t_idx[tm]], dtype=np.int64),
+        }
+    return specs
 
 
 def compute_ece(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> float:
@@ -157,336 +274,403 @@ def compute_ece(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 10) -> flo
     return ece
 
 
-def bootstrap_macro_auc(y_true: np.ndarray, y_score: np.ndarray, n_boot: int = 100, seed: int = 42) -> tuple[float, int]:
-    """Official Strodthoff et al. (2021) 100-bootstrap macro AUROC and 90% CI half-width (in 1e-3 units)."""
-    pt = float(roc_auc_score(y_true, y_score, average="macro"))
-    rng = np.random.default_rng(seed)
-    vals = []
-    tries = 0
-    while len(vals) < n_boot and tries < n_boot * 50:
-        tries += 1
-        idx = rng.integers(0, len(y_true), size=len(y_true))
-        yb = y_true[idx]
-        if np.all(yb.sum(axis=0) > 0) and np.all((1.0 - yb).sum(axis=0) > 0):
-            vals.append(float(roc_auc_score(yb, y_score[idx], average="macro")))
-    if not vals:
-        return pt, 0
-    lo, hi = np.quantile(vals, [0.05, 0.95])
-    unc = int(round(max(hi - pt, pt - lo) * 1000))
-    return pt, unc
+def _summarize_task_run(res_by_task: dict[str, dict], task_specs: dict[str, dict], scorer: str) -> dict[str, dict]:
+    out = {}
+    for task in OFFICIAL_TASKS:
+        Yt = task_specs[task]["Yt"]
+        sc_t = res_by_task[task]["test_scores"]
+        auc = safe_macro_auroc(Yt, sc_t)
+        ap = safe_macro_auprc(Yt, sc_t)
+        entry = {
+            "auroc": round(auc, 4),
+            "auprc": round(ap, 4),
+            "val_auroc": round(float(res_by_task[task]["val_auroc"]), 4),
+            "n_classes": int(Yt.shape[1]),
+            "n_test": int(Yt.shape[0]),
+        }
+        if scorer == "retrieval":
+            entry["reg"] = res_by_task[task]["reg"]
+            entry["temp"] = res_by_task[task]["temp"]
+        else:
+            entry["C"] = res_by_task[task]["C"]
+        out[task] = entry
+    return out
 
 
-def main():
+def _print_6task_table(title: str, rows: list[tuple[str, dict[str, dict]]]) -> None:
+    print("\n" + "=" * 116)
+    print(title)
+    print("=" * 116)
+    hdr = (
+        f"{'Method':<44} | {'super(5)':>8} | {'sub(23)':>8} | {'diag(44)':>8} | "
+        f"{'form(19)':>8} | {'rhy(12)':>8} | {'all(71)':>8}"
+    )
+    print(hdr)
+    print("-" * len(hdr))
+    for name, task_dict in rows:
+        vals = [f"{task_dict[t]['auroc']:.4f}" for t in OFFICIAL_TASKS]
+        print(f"{name:<44} | " + " | ".join(f"{v:>8}" for v in vals))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run upgraded PTB-XL benchmarks for zerop_ecg.")
+    parser.add_argument("--n-boot", type=int, default=1000, help="Paired patient-clustered bootstrap resamples.")
+    parser.add_argument("--no-save-predictions", action="store_true", help="Skip saving Fold-10 prediction archive.")
+    args = parser.parse_args()
+
+    t_start = time.perf_counter()
     records, scp_meta = load_ptbxl_metadata()
+    ecg_ids = [r["ecg_id"] for r in records]
     arrays = featurize_or_load(records)
 
-    g_idx = np.array([i for i, r in enumerate(records) if r["fold"] <= 8])
-    c_idx = np.array([i for i, r in enumerate(records) if r["fold"] == 9])
-    t_idx = np.array([i for i, r in enumerate(records) if r["fold"] == 10])
-    print(f"\nOfficial PTB-XL split: gallery={len(g_idx)}, calib={len(c_idx)}, test={len(t_idx)}")
+    # Load PTB-XL+ feature tables strictly aligned by ecg_id
+    unig_raw, unig_pres, unig_cols = load_ptbxl_plus_table(PTBXL_PLUS_DIR / "unig_features.csv", ecg_ids)
+    deli_raw, deli_pres, deli_cols = load_ptbxl_plus_table(PTBXL_PLUS_DIR / "ecgdeli_features.csv", ecg_ids)
+    sl12_raw, sl12_pres, sl12_cols = load_ptbxl_plus_table(PTBXL_PLUS_DIR / "12sl_features.csv", ecg_ids)
+
+    complete_mask = unig_pres & deli_pres & sl12_pres
+    g_idx_all = np.array([i for i, r in enumerate(records) if r["fold"] <= 8], dtype=np.int64)
+    v_idx_all = np.array([i for i, r in enumerate(records) if r["fold"] == 9], dtype=np.int64)
+    t_idx_all = np.array([i for i, r in enumerate(records) if r["fold"] == 10], dtype=np.int64)
+
+    g_idx_cc = np.array([i for i in g_idx_all if complete_mask[i]], dtype=np.int64)
+    v_idx_cc = np.array([i for i in v_idx_all if complete_mask[i]], dtype=np.int64)
+    t_idx_cc = np.array([i for i in t_idx_all if complete_mask[i]], dtype=np.int64)
+
     print(
-        f"Feature dims (2,054D total): intrinsic={arrays['intrinsic'].shape[1]}, "
-        f"torso={arrays['torso'].shape[1]}, atrial={arrays['atrial'].shape[1]}, "
-        f"rhythm={arrays['rhythm'].shape[1]}"
+        f"\nPTB-XL alignment: all_aligned=(gal={len(g_idx_all)}, val={len(v_idx_all)}, test={len(t_idx_all)}), "
+        f"complete_case=(gal={len(g_idx_cc)}, val={len(v_idx_cc)}, test={len(t_idx_cc)})",
+        flush=True,
+    )
+    print(
+        f"PTB-XL+ raw rows present: Uni-G={int(unig_pres.sum())}/{len(records)} ({len(unig_cols)} cols), "
+        f"ECGDeli={int(deli_pres.sum())}/{len(records)} ({len(deli_cols)} cols), "
+        f"12SL={int(sl12_pres.sum())}/{len(records)} ({len(sl12_cols)} cols)",
+        flush=True,
     )
 
-    G_blocks = slice_blocks(arrays, g_idx)
-    C_blocks = slice_blocks(arrays, c_idx)
-    T_blocks = slice_blocks(arrays, t_idx)
+    task_specs_all = build_task_specs(records, g_idx_all, v_idx_all, t_idx_all)
+    task_specs_cc = build_task_specs(records, g_idx_cc, v_idx_cc, t_idx_cc)
 
-    results_json = {
-        "split_sizes": {"gallery": int(len(g_idx)), "calib": int(len(c_idx)), "test": int(len(t_idx))},
-        "feature_dims": {k: int(arrays[k].shape[1]) for k in ALL_BLOCKS},
+    # Fold-1-to-8-only imputation for PTB-XL+ feature tables (all aligned)
+    unig_g, unig_v, unig_t = fit_fold_imputation(
+        unig_raw[g_idx_all], unig_raw[v_idx_all], unig_raw[t_idx_all], add_missing_indicators=True
+    )
+    deli_g, deli_v, deli_t = fit_fold_imputation(
+        deli_raw[g_idx_all], deli_raw[v_idx_all], deli_raw[t_idx_all], add_missing_indicators=True
+    )
+    sl12_g, sl12_v, sl12_t = fit_fold_imputation(
+        sl12_raw[g_idx_all], sl12_raw[v_idx_all], sl12_raw[t_idx_all], add_missing_indicators=True
+    )
+
+    # Complete-case Fold-1-to-8-only imputation
+    unig_g_cc, unig_v_cc, unig_t_cc = fit_fold_imputation(
+        unig_raw[g_idx_cc], unig_raw[v_idx_cc], unig_raw[t_idx_cc], add_missing_indicators=True
+    )
+    deli_g_cc, deli_v_cc, deli_t_cc = fit_fold_imputation(
+        deli_raw[g_idx_cc], deli_raw[v_idx_cc], deli_raw[t_idx_cc], add_missing_indicators=True
+    )
+    sl12_g_cc, sl12_v_cc, sl12_t_cc = fit_fold_imputation(
+        sl12_raw[g_idx_cc], sl12_raw[v_idx_cc], sl12_raw[t_idx_cc], add_missing_indicators=True
+    )
+
+    X_zerop_all = np.hstack([arrays[k] for k in ALL_BLOCKS]).astype(np.float32)
+
+    main_feature_sets_all: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {
+        "median_beat": (arrays["raw_beat"][g_idx_all], arrays["raw_beat"][v_idx_all], arrays["raw_beat"][t_idx_all]),
+        "beat_retaining_waveform": (
+            arrays["waveform_rich"][g_idx_all],
+            arrays["waveform_rich"][v_idx_all],
+            arrays["waveform_rich"][t_idx_all],
+        ),
+        "ecgdeli": (deli_g, deli_v, deli_t),
+        "unig": (unig_g, unig_v, unig_t),
+        "12sl": (sl12_g, sl12_v, sl12_t),
+        "zerop_ecg": (X_zerop_all[g_idx_all], X_zerop_all[v_idx_all], X_zerop_all[t_idx_all]),
+        "zerop_plus_unig": (
+            np.hstack([X_zerop_all[g_idx_all], unig_g]),
+            np.hstack([X_zerop_all[v_idx_all], unig_v]),
+            np.hstack([X_zerop_all[t_idx_all], unig_t]),
+        ),
     }
 
-    # Build indices once across Folds 1 to 8 (unsupervised)
-    G_raw_n = build_composite(G_blocks, [("raw_beat", 1.0)])
-    T_raw_n = build_composite(T_blocks, [("raw_beat", 1.0)])
-    S_raw_cos = T_raw_n @ G_raw_n.T
+    main_feature_sets_cc: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {
+        "median_beat": (arrays["raw_beat"][g_idx_cc], arrays["raw_beat"][v_idx_cc], arrays["raw_beat"][t_idx_cc]),
+        "beat_retaining_waveform": (
+            arrays["waveform_rich"][g_idx_cc],
+            arrays["waveform_rich"][v_idx_cc],
+            arrays["waveform_rich"][t_idx_cc],
+        ),
+        "ecgdeli": (deli_g_cc, deli_v_cc, deli_t_cc),
+        "unig": (unig_g_cc, unig_v_cc, unig_t_cc),
+        "12sl": (sl12_g_cc, sl12_v_cc, sl12_t_cc),
+        "zerop_ecg": (X_zerop_all[g_idx_cc], X_zerop_all[v_idx_cc], X_zerop_all[t_idx_cc]),
+        "zerop_plus_unig": (
+            np.hstack([X_zerop_all[g_idx_cc], unig_g_cc]),
+            np.hstack([X_zerop_all[v_idx_cc], unig_v_cc]),
+            np.hstack([X_zerop_all[t_idx_cc], unig_t_cc]),
+        ),
+    }
 
-    idx_raw_zca = WhitenedZeroPIndex(G_blocks, ["raw_beat"], gamma=0.50, reg=0.20, csls_k=20, temp=0.12)
-    S_raw_zca = idx_raw_zca.similarity(T_blocks)
+    results_json: dict = {
+        "split_sizes": {
+            "all_aligned": {"gallery": int(len(g_idx_all)), "val": int(len(v_idx_all)), "test": int(len(t_idx_all))},
+            "complete_case": {"gallery": int(len(g_idx_cc)), "val": int(len(v_idx_cc)), "test": int(len(t_idx_cc))},
+            "missing_rows_by_table": {
+                "unig": int((~unig_pres).sum()),
+                "ecgdeli": int((~deli_pres).sum()),
+                "12sl": int((~sl12_pres).sum()),
+                "missing_unig_folds": [int(records[i]["fold"]) for i in np.where(~unig_pres)[0]],
+            },
+        },
+        "feature_dims": {
+            **{k: int(arrays[k].shape[1]) for k in ALL_BLOCKS},
+            "torso_subblocks": {k: int(sl.stop - sl.start) for k, sl in TORSO_SUBBLOCK_SLICES.items()},
+            "median_beat": int(arrays["raw_beat"].shape[1]),
+            "beat_retaining_waveform": int(arrays["waveform_rich"].shape[1]),
+            "ecgdeli_raw": len(deli_cols),
+            "ecgdeli_imputed_with_indicators": int(deli_g.shape[1]),
+            "unig_raw": len(unig_cols),
+            "unig_imputed_with_indicators": int(unig_g.shape[1]),
+            "12sl_raw": len(sl12_cols),
+            "12sl_imputed_with_indicators": int(sl12_g.shape[1]),
+            "zerop_plus_unig": int(X_zerop_all.shape[1] + unig_g.shape[1]),
+        },
+        "validation_grids": {
+            "retrieval_reg": list(RETRIEVAL_REG_GRID),
+            "retrieval_temp": list(RETRIEVAL_TEMP_GRID),
+            "logreg_C": list(LOGREG_C_GRID),
+            "csls_k": 20,
+            "clip": 6.0,
+        },
+    }
 
-    G_l0_m = build_composite(G_blocks, [("intrinsic", 0.45), ("torso", 0.55)])
-    T_l0_m = build_composite(T_blocks, [("intrinsic", 0.45), ("torso", 0.55)])
-    S_l0_m = csls_similarity(T_l0_m @ G_l0_m.T, compute_gallery_hubness(G_l0_m, 20), 20)
-
-    G_l0_r = build_composite(G_blocks, [("atrial", 0.45), ("rhythm", 0.55)])
-    T_l0_r = build_composite(T_blocks, [("atrial", 0.45), ("rhythm", 0.55)])
-    S_l0_r = csls_similarity(T_l0_r @ G_l0_r.T, compute_gallery_hubness(G_l0_r, 20), 20)
-
-    idx_l1_m = WhitenedZeroPIndex(G_blocks, MORPH_BLOCKS, gamma=0.0, reg=0.20, csls_k=20, temp=0.07)
-    idx_l1_r = WhitenedZeroPIndex(G_blocks, RHYTHM_BLOCKS, gamma=0.0, reg=0.15, csls_k=20, temp=0.07)
-    S_l1_m = idx_l1_m.similarity(T_blocks)
-    S_l1_r = idx_l1_r.similarity(T_blocks)
-
-    idx_unified = WhitenedZeroPIndex(G_blocks, ALL_BLOCKS, gamma=0.50, reg=0.20, csls_k=20, temp=0.12)
-    t0 = time.perf_counter()
-    S_uni_t = idx_unified.similarity(T_blocks)
-    dt_uni = time.perf_counter() - t0
-
-    dual = DualZeroPECGIndex(G_blocks, morph_reg=0.20, rhythm_reg=0.15, morph_temp=0.12, rhythm_temp=0.08, csls_k=20)
-    t0 = time.perf_counter()
-    Sm_t = dual.morph.similarity(T_blocks)
-    Sr_t = dual.rhythm.similarity(T_blocks)
-    dt_dual = time.perf_counter() - t0
+    # Store Fold-10 test score matrices for paired bootstrap and prediction export
+    f10_scores: dict[str, dict[str, np.ndarray]] = {}
 
     # =========================================================================
-    # BENCHMARK 0: Official Strodthoff et al. (2021) 6-Task PTB-XL Leaderboard
+    # BENCHMARK 1: Head-to-Head Comparison Across All 6 PTB-XL Tasks
     # =========================================================================
-    print("\n" + "=" * 118)
-    print("BENCHMARK 0: Official Strodthoff et al. (2021) 6-Task PTB-XL Protocol (Fold 10, task_len > 0, all classes)")
-    print("=" * 118)
-    hdr0 = f"{'Method (0 gradient-trained weights)':<44} | {'super(5)':>9} | {'sub(23)':>9} | {'diag(44)':>9} | {'form(19)':>9} | {'rhy(12)':>9} | {'all(71)':>9}"
-    print(hdr0)
-    print("-" * len(hdr0))
+    print("\nRunning Benchmark 1 (All 21,799 aligned records): Retrieval & L2 LogReg...", flush=True)
+    b1_ret_all: dict[str, dict] = {}
+    b1_lr_all: dict[str, dict] = {}
+    for name, (Xg, Xv, Xt) in main_feature_sets_all.items():
+        t0 = time.perf_counter()
+        ret_res = tune_and_score_retrieval_tasks(Xg, Xv, Xt, task_specs_all)
+        dt_r = time.perf_counter() - t0
+        b1_ret_all[name] = _summarize_task_run(ret_res, task_specs_all, "retrieval")
+        f10_scores[f"retrieval__{name}"] = {t: ret_res[t]["test_scores"] for t in OFFICIAL_TASKS}
 
-    task_specs = {}
-    for task in OFFICIAL_TASKS:
-        classes = sorted({c for r in records for c in r[task]})
-        gm = np.array([len(records[i][task]) > 0 for i in g_idx])
-        tm = np.array([len(records[i][task]) > 0 for i in t_idx])
-        Yg = build_label_matrix(records, g_idx[gm], task, classes)
-        Yt = build_label_matrix(records, t_idx[tm], task, classes)
-        is_rhy = np.array([
-            (task == "rhythm")
-            or (task in ("form", "all") and ((c in scp_meta and scp_meta[c]["rhythm"]) or c in ("PVC", "PAC")))
-            for c in classes
-        ])
-        task_specs[task] = (classes, gm, tm, Yg, Yt, is_rhy)
+        t0 = time.perf_counter()
+        lr_res = tune_and_score_logreg_tasks(Xg, Xv, Xt, task_specs_all)
+        dt_l = time.perf_counter() - t0
+        b1_lr_all[name] = _summarize_task_run(lr_res, task_specs_all, "logreg")
+        f10_scores[f"logreg__{name}"] = {t: lr_res[t]["test_scores"] for t in OFFICIAL_TASKS}
+        print(
+            f"  [all-aligned] {name:<24s} (D={Xg.shape[1]:4d}): "
+            f"ret all={b1_ret_all[name]['all']['auroc']:.4f} ({dt_r:4.1f}s) | "
+            f"lr all={b1_lr_all[name]['all']['auroc']:.4f} ({dt_l:4.1f}s)",
+            flush=True,
+        )
 
-    official_6task = {}
+    _print_6task_table(
+        "BENCHMARK 1a: Gradient-Free Retrieval (ZCA + CSLS + vMF LSE-LLR, Fold-9 Grid, All 21,799 Aligned)",
+        [(k, b1_ret_all[k]) for k in main_feature_sets_all],
+    )
+    _print_6task_table(
+        "BENCHMARK 1b: Supervised Linear Probe (L2 LogisticRegression, Fold-9 Grid, All 21,799 Aligned)",
+        [(k, b1_lr_all[k]) for k in main_feature_sets_all],
+    )
 
-    def run_6task_row(name: str, fn, boot: bool = False):
-        cells = []
-        official_6task[name] = {}
+    print("\nRunning Benchmark 1 (Complete-case 21,795 records) check...", flush=True)
+    b1_ret_cc: dict[str, dict] = {}
+    b1_lr_cc: dict[str, dict] = {}
+    for name, (Xg, Xv, Xt) in main_feature_sets_cc.items():
+        ret_res = tune_and_score_retrieval_tasks(Xg, Xv, Xt, task_specs_cc)
+        lr_res = tune_and_score_logreg_tasks(Xg, Xv, Xt, task_specs_cc)
+        b1_ret_cc[name] = _summarize_task_run(ret_res, task_specs_cc, "retrieval")
+        b1_lr_cc[name] = _summarize_task_run(lr_res, task_specs_cc, "logreg")
+        print(
+            f"  [complete-case] {name:<22s}: ret all={b1_ret_cc[name]['all']['auroc']:.4f} | "
+            f"lr all={b1_lr_cc[name]['all']['auroc']:.4f}",
+            flush=True,
+        )
+
+    results_json["benchmark1_head_to_head"] = {
+        "all_aligned": {"retrieval": b1_ret_all, "logreg": b1_lr_all},
+        "complete_case": {"retrieval": b1_ret_cc, "logreg": b1_lr_cc},
+    }
+
+    # =========================================================================
+    # BENCHMARK 2: Unconfounded Metric Ablation Ladder (Unified 2,054D 0p-ECG)
+    # =========================================================================
+    print("\nRunning Benchmark 2: Unconfounded Metric Ablation Ladder (Unified 2,054D)...", flush=True)
+    Xz_g, Xz_v, Xz_t = main_feature_sets_all["zerop_ecg"]
+    ladder_configs = [
+        ("L0a_raw_cosine_csls0", dict(standardize=False, gamma=0.0, csls_k=0)),
+        ("L0b_raw_cosine_plus_csls", dict(standardize=False, gamma=0.0, csls_k=20)),
+        ("L1_winsor_diag_zscore_plus_csls", dict(standardize=True, gamma=0.0, csls_k=20)),
+        ("L2_zca_power_whiten_plus_csls", dict(standardize=True, gamma=0.50, csls_k=20)),
+    ]
+    ladder_res: dict[str, dict] = {}
+    for lname, cfg in ladder_configs:
+        if lname == "L2_zca_power_whiten_plus_csls":
+            ladder_res[lname] = b1_ret_all["zerop_ecg"]
+            f10_scores[f"ladder__{lname}"] = f10_scores["retrieval__zerop_ecg"]
+        else:
+            r_l = tune_and_score_retrieval_tasks(Xz_g, Xz_v, Xz_t, task_specs_all, **cfg)
+            ladder_res[lname] = _summarize_task_run(r_l, task_specs_all, "retrieval")
+            f10_scores[f"ladder__{lname}"] = {t: r_l[t]["test_scores"] for t in OFFICIAL_TASKS}
+
+    _print_6task_table(
+        "BENCHMARK 2: Unconfounded Metric Ablation Ladder (Unified 2,054D 0p-ECG, Fold-9 Temp/Reg Grid)",
+        [(k, ladder_res[k]) for k, _ in ladder_configs],
+    )
+    results_json["benchmark2_metric_ablation_ladder"] = ladder_res
+
+    # =========================================================================
+    # BENCHMARK 3: Single-Block, Torso Sub-Block, and Leave-One-Block-Out Ablations
+    # =========================================================================
+    print("\nRunning Benchmark 3: Feature Block & Leave-One-Block-Out Ablations...", flush=True)
+    ablation_mats: dict[str, np.ndarray] = {
+        "only_intrinsic": arrays["intrinsic"],
+        "only_torso": arrays["torso"],
+        "only_torso_phase_warped": arrays["torso"][:, TORSO_SUBBLOCK_SLICES["torso_phase_warped"]],
+        "only_torso_clinical": arrays["torso"][:, TORSO_SUBBLOCK_SLICES["torso_clinical"]],
+        "only_torso_spectral": arrays["torso"][:, TORSO_SUBBLOCK_SLICES["torso_spectral"]],
+        "only_atrial": arrays["atrial"],
+        "only_rhythm": arrays["rhythm"],
+        "minus_intrinsic": np.hstack([arrays["torso"], arrays["atrial"], arrays["rhythm"]]),
+        "minus_torso": np.hstack([arrays["intrinsic"], arrays["atrial"], arrays["rhythm"]]),
+        "minus_atrial": np.hstack([arrays["intrinsic"], arrays["torso"], arrays["rhythm"]]),
+        "minus_rhythm": np.hstack([arrays["intrinsic"], arrays["torso"], arrays["atrial"]]),
+    }
+
+    b3_ret: dict[str, dict] = {"full_zerop_ecg": b1_ret_all["zerop_ecg"]}
+    b3_lr: dict[str, dict] = {"full_zerop_ecg": b1_lr_all["zerop_ecg"]}
+    for aname, Amat in ablation_mats.items():
+        Amat = Amat.astype(np.float32)
+        Xg, Xv, Xt = Amat[g_idx_all], Amat[v_idx_all], Amat[t_idx_all]
+        r_ret = tune_and_score_retrieval_tasks(Xg, Xv, Xt, task_specs_all)
+        r_lr = tune_and_score_logreg_tasks(Xg, Xv, Xt, task_specs_all)
+        b3_ret[aname] = _summarize_task_run(r_ret, task_specs_all, "retrieval")
+        b3_lr[aname] = _summarize_task_run(r_lr, task_specs_all, "logreg")
+        f10_scores[f"retrieval__{aname}"] = {t: r_ret[t]["test_scores"] for t in OFFICIAL_TASKS}
+        f10_scores[f"logreg__{aname}"] = {t: r_lr[t]["test_scores"] for t in OFFICIAL_TASKS}
+        print(
+            f"  [ablation] {aname:<24s} (D={Amat.shape[1]:4d}): "
+            f"ret all={b3_ret[aname]['all']['auroc']:.4f} | lr all={b3_lr[aname]['all']['auroc']:.4f}",
+            flush=True,
+        )
+
+    ablation_order = ["full_zerop_ecg"] + list(ablation_mats.keys())
+    _print_6task_table(
+        "BENCHMARK 3a: Single-Block & Leave-One-Block-Out Ablations (Whitened Retrieval, Fold-9 Grid)",
+        [(k, b3_ret[k]) for k in ablation_order],
+    )
+    _print_6task_table(
+        "BENCHMARK 3b: Single-Block & Leave-One-Block-Out Ablations (L2 LogisticRegression, Fold-9 Grid)",
+        [(k, b3_lr[k]) for k in ablation_order],
+    )
+    results_json["benchmark3_feature_ablations"] = {"retrieval": b3_ret, "logreg": b3_lr}
+
+    # =========================================================================
+    # BENCHMARK 4: Paired Patient-Clustered Bootstrap (1,000 Resamples, Fold 10)
+    # =========================================================================
+    print(f"\nRunning Benchmark 4: Paired Patient-Clustered Bootstrap ({args.n_boot} resamples)...", flush=True)
+    comparisons = [
+        ("zerop_vs_beat_retaining_ret", "retrieval__zerop_ecg", "retrieval__beat_retaining_waveform"),
+        ("zerop_vs_beat_retaining_lr", "logreg__zerop_ecg", "logreg__beat_retaining_waveform"),
+        ("zerop_vs_median_beat_ret", "retrieval__zerop_ecg", "retrieval__median_beat"),
+        ("zerop_vs_median_beat_lr", "logreg__zerop_ecg", "logreg__median_beat"),
+        ("zerop_vs_unig_ret", "retrieval__zerop_ecg", "retrieval__unig"),
+        ("zerop_vs_unig_lr", "logreg__zerop_ecg", "logreg__unig"),
+        ("zerop_vs_ecgdeli_ret", "retrieval__zerop_ecg", "retrieval__ecgdeli"),
+        ("zerop_vs_ecgdeli_lr", "logreg__zerop_ecg", "logreg__ecgdeli"),
+        ("zerop_vs_12sl_ret", "retrieval__zerop_ecg", "retrieval__12sl"),
+        ("zerop_vs_12sl_lr", "logreg__zerop_ecg", "logreg__12sl"),
+        ("zerop_plus_unig_vs_unig_ret", "retrieval__zerop_plus_unig", "retrieval__unig"),
+        ("zerop_plus_unig_vs_unig_lr", "logreg__zerop_plus_unig", "logreg__unig"),
+        ("zerop_plus_unig_vs_zerop_ret", "retrieval__zerop_plus_unig", "retrieval__zerop_ecg"),
+        ("zerop_plus_unig_vs_zerop_lr", "logreg__zerop_plus_unig", "logreg__zerop_ecg"),
+        ("zerop_vs_minus_intrinsic_ret", "retrieval__zerop_ecg", "retrieval__minus_intrinsic"),
+        ("zerop_vs_minus_intrinsic_lr", "logreg__zerop_ecg", "logreg__minus_intrinsic"),
+        ("zerop_vs_minus_torso_ret", "retrieval__zerop_ecg", "retrieval__minus_torso"),
+        ("zerop_vs_minus_torso_lr", "logreg__zerop_ecg", "logreg__minus_torso"),
+        ("zerop_vs_minus_atrial_ret", "retrieval__zerop_ecg", "retrieval__minus_atrial"),
+        ("zerop_vs_minus_atrial_lr", "logreg__zerop_ecg", "logreg__minus_atrial"),
+        ("zerop_vs_minus_rhythm_ret", "retrieval__zerop_ecg", "retrieval__minus_rhythm"),
+        ("zerop_vs_minus_rhythm_lr", "logreg__zerop_ecg", "logreg__minus_rhythm"),
+        ("zerop_ret_vs_lr", "retrieval__zerop_ecg", "logreg__zerop_ecg"),
+        ("unig_ret_vs_lr", "retrieval__unig", "logreg__unig"),
+        ("ecgdeli_ret_vs_lr", "retrieval__ecgdeli", "logreg__ecgdeli"),
+        ("12sl_ret_vs_lr", "retrieval__12sl", "logreg__12sl"),
+        ("beat_retaining_ret_vs_lr", "retrieval__beat_retaining_waveform", "logreg__beat_retaining_waveform"),
+    ]
+    boot_results: dict[str, dict] = {}
+    for cname, key_a, key_b in comparisons:
+        boot_results[cname] = {"model_a": key_a, "model_b": key_b, "tasks": {}}
         for task in OFFICIAL_TASKS:
-            classes, gm, tm, Yg, Yt, is_rhy = task_specs[task]
-            sc = fn(gm, tm, Yg, is_rhy)
-            if boot:
-                auc, unc = bootstrap_macro_auc(Yt, sc, n_boot=100)
-                cells.append(f"{auc:.3f}({unc:02d})")
-                official_6task[name][task] = {
-                    "auroc": round(auc, 4),
-                    "ci90_half_width_1e3": unc,
-                    "n_classes": len(classes),
-                    "n_test": int(tm.sum()),
-                }
-            else:
-                auc = float(roc_auc_score(Yt, sc, average="macro"))
-                cells.append(f"{auc:.3f}    ")
-                official_6task[name][task] = {
-                    "auroc": round(auc, 4),
-                    "n_classes": len(classes),
-                    "n_test": int(tm.sum()),
-                }
-        print(f"{name:<44} | " + " | ".join(f"{c:>9}" for c in cells))
-
-    def _raw_knn_6(gm, tm, Yg, is_rhy):
-        S = S_raw_cos[tm][:, gm]
-        K = min(60, S.shape[1])
-        idx = np.argpartition(S, -K, axis=1)[:, -K:]
-        rows = np.arange(len(S))[:, None]
-        s_k = S[rows, idx].astype(np.float64)
-        w = np.exp((s_k - np.max(s_k, axis=1, keepdims=True)) / 0.05)
-        w /= np.sum(w, axis=1, keepdims=True)
-        return np.einsum("nk,nkc->nc", w, Yg[idx])
-
-    def _split_llr(S_m, S_r, tm_m, tm_r):
-        def _fn(gm, tm, Yg, is_rhy):
-            out = np.zeros((int(tm.sum()), Yg.shape[1]), dtype=np.float64)
-            if np.any(~is_rhy):
-                out[:, ~is_rhy] = lse_llr_scores(S_m[tm][:, gm], Yg[:, ~is_rhy], temp=tm_m)
-            if np.any(is_rhy):
-                out[:, is_rhy] = lse_llr_scores(S_r[tm][:, gm], Yg[:, is_rhy], temp=tm_r)
-            return out
-        return _fn
-
-    run_6task_row("Raw 12-lead beat (cosine kNN, 0 stats)", _raw_knn_6)
-    run_6task_row("Raw 12-lead beat (unsup ZCA + CSLS + LLR)", lambda gm, tm, Yg, ir: lse_llr_scores(S_raw_zca[tm][:, gm], Yg, 0.12))
-    run_6task_row("0p-ECG L0: Strict 0-corpus-stats (L2+LLR)", _split_llr(S_l0_m, S_l0_r, 0.05, 0.05))
-    run_6task_row("0p-ECG L1: Unsup diagonal Z-score + LLR", _split_llr(S_l1_m, S_l1_r, 0.07, 0.07))
-    run_6task_row("0p-ECG L2a: Single 2054D ZCA + CSLS + LLR", lambda gm, tm, Yg, ir: lse_llr_scores(S_uni_t[tm][:, gm], Yg, 0.12), boot=True)
-    run_6task_row("0p-ECG L2b: Dual Morph/Rhy ZCA + CSLS + LLR", _split_llr(Sm_t, Sr_t, 0.12, 0.08), boot=True)
-
-    results_json["benchmark0_official_6task"] = official_6task
+            spec = task_specs_all[task]
+            boot_results[cname]["tasks"][task] = paired_cluster_bootstrap_auroc(
+                spec["Yt"],
+                f10_scores[key_a][task],
+                f10_scores[key_b][task],
+                spec["test_patient_ids"],
+                n_boot=args.n_boot,
+                seed=42,
+            )
+        all_b = boot_results[cname]["tasks"]["all"]
+        sup_b = boot_results[cname]["tasks"]["superdiagnostic"]
+        print(
+            f"  {cname:<30s} | all(71): {all_b['delta']:+.4f} [{all_b['ci95_lo']:+.4f}, {all_b['ci95_hi']:+.4f}] "
+            f"| super(5): {sup_b['delta']:+.4f} [{sup_b['ci95_lo']:+.4f}, {sup_b['ci95_hi']:+.4f}]",
+            flush=True,
+        )
+    results_json["benchmark4_paired_bootstrap"] = {
+        "n_boot": args.n_boot,
+        "cluster_unit": "patient_id",
+        "comparisons": boot_results,
+    }
 
     # =========================================================================
-    # BENCHMARK 1: Per-Superclass Breakdown + AFIB (All 2,198 Fold-10 ECGs)
+    # BENCHMARK 5: Calibration, Few-Shot Retrieval, and OOD Diagnostics (Unified 2054D)
     # =========================================================================
+    print("\nRunning Benchmark 5: Calibration, Few-Shot Retrieval, and OOD Diagnostics...", flush=True)
+    best_all_reg = b1_ret_all["zerop_ecg"]["all"]["reg"]
+    best_all_temp = b1_ret_all["zerop_ecg"]["all"]["temp"]
+    idx_uni = WhitenedZeroPIndex(
+        {"x": Xz_g}, ["x"], gamma=0.50, reg=best_all_reg, csls_k=20, temp=best_all_temp, clip=6.0
+    )
+    S_uni_v = idx_uni.similarity({"x": Xz_v})
+    S_uni_t = idx_uni.similarity({"x": Xz_t})
+
     super_classes = ["NORM", "MI", "STTC", "CD", "HYP"]
-    Y_g_sup = build_label_matrix(records, g_idx, "superdiagnostic", super_classes)
-    Y_c_sup = build_label_matrix(records, c_idx, "superdiagnostic", super_classes)
-    Y_t_sup = build_label_matrix(records, t_idx, "superdiagnostic", super_classes)
-
-    Y_g_af = build_label_matrix(records, g_idx, "rhythm", ["AFIB"])
-    Y_c_af = build_label_matrix(records, c_idx, "rhythm", ["AFIB"])
-    Y_t_af = build_label_matrix(records, t_idx, "rhythm", ["AFIB"])
-
-    print("\n" + "=" * 108)
-    print("BENCHMARK 1: Per-Superclass Fold 10 AUROC (17,418 Gallery -> 2,198 Test, Zero Learned Weights)")
-    print("=" * 108)
-    hdr1 = f"{'Model':<46} | " + " | ".join(f"{c:>5}" for c in super_classes) + " | 5-Sup |  AFIB | Query"
-    print(hdr1)
-    print("-" * len(hdr1))
-
-    results_json["benchmark1_superclass"] = {}
-
-    def report_row(name, sc_sup, sc_af, dt):
-        aucs = [float(roc_auc_score(Y_t_sup[:, j], sc_sup[:, j])) for j in range(len(super_classes))]
-        af_auc = float(roc_auc_score(Y_t_af[:, 0], sc_af[:, 0]))
-        mean_5 = float(np.mean(aucs))
-        print(f"{name:<46} | " + " | ".join(f"{a:5.3f}" for a in aucs) + f" | {mean_5:5.3f} | {af_auc:5.3f} | {dt:4.2f}s")
-        results_json["benchmark1_superclass"][name] = {
-            **{c: round(a, 4) for c, a in zip(super_classes, aucs)},
-            "mean_5_super": round(mean_5, 4),
-            "AFIB": round(af_auc, 4),
-            "query_sec_2198": round(dt, 3),
-        }
-
-    idx_raw_knn = ZeroPECGIndex(G_blocks, blocks=[("raw_beat", 1.0)], use_stage2=False, stage1_top_m=200)
-    t0 = time.perf_counter()
-    ci, cs = idx_raw_knn.search(T_blocks)
-    report_row(
-        "Raw 12-lead beat (cosine kNN, 0 stats)",
-        ZeroPECGIndex.score_labels(ci, cs, Y_g_sup, top_k=60, temp=0.05),
-        ZeroPECGIndex.score_labels(ci, cs, Y_g_af, top_k=60, temp=0.05),
-        time.perf_counter() - t0,
-    )
-    report_row(
-        "Raw 12-lead beat (unsup ZCA + CSLS + LLR)",
-        idx_raw_zca.score_labels(T_blocks, Y_g_sup, sim_matrix=S_raw_zca),
-        idx_raw_zca.score_labels(T_blocks, Y_g_af, sim_matrix=S_raw_zca),
-        0.48,
-    )
-
-    idx_intr = WhitenedZeroPIndex(G_blocks, ["intrinsic"], gamma=0.50, reg=0.20, csls_k=20, temp=0.12)
-    t0 = time.perf_counter()
-    S_i = idx_intr.similarity(T_blocks)
-    report_row(
-        "0p-ECG: Intrinsic 3D VCG only (rot-inv)",
-        idx_intr.score_labels(T_blocks, Y_g_sup, sim_matrix=S_i),
-        idx_intr.score_labels(T_blocks, Y_g_af, sim_matrix=S_i),
-        time.perf_counter() - t0,
-    )
-
-    report_row(
-        "0p-ECG: Unified 2054D ZCA + CSLS + LLR",
-        idx_unified.score_labels(T_blocks, Y_g_sup, sim_matrix=S_uni_t),
-        idx_unified.score_labels(T_blocks, Y_g_af, sim_matrix=S_uni_t),
-        dt_uni,
-    )
-
-    sc_sup_t = dual.morph.score_labels(T_blocks, Y_g_sup, sim_matrix=Sm_t)
-    sc_af_t = dual.rhythm.score_labels(T_blocks, Y_g_af, sim_matrix=Sr_t)
-    report_row("0p-ECG: Dual Morph + Rhythm ZCA + CSLS + LLR", sc_sup_t, sc_af_t, dt_dual)
-
-    # =========================================================================
-    # BENCHMARK 2: Official Rhythm Classes + Ectopy (Fold 10, Rhythm Index)
-    # =========================================================================
-    all_rhythms = sorted({c for r in records for c in r["rhythm"]})
-    Y_g_rhy = build_label_matrix(records, g_idx, "rhythm", all_rhythms)
-    Y_t_rhy = build_label_matrix(records, t_idx, "rhythm", all_rhythms)
-    sc_rhy = dual.rhythm.score_labels(T_blocks, Y_g_rhy, sim_matrix=Sr_t)
-
-    print("\n" + "=" * 108)
-    print("BENCHMARK 2: All 12 PTB-XL Rhythm Statements + Ectopy Form Codes (Fold 10, Rhythm Index)")
-    print("=" * 108)
-    rhy_res = {}
-    rhy12_aucs, rhy7_aucs = [], []
-    core7 = {"SR", "AFIB", "AFLT", "STACH", "SBRAD", "SARRH", "PACE"}
-    for j, rcode in enumerate(all_rhythms):
-        n_pos = int(Y_t_rhy[:, j].sum())
-        if n_pos >= 1:
-            auc = float(roc_auc_score(Y_t_rhy[:, j], sc_rhy[:, j]))
-            ap = float(average_precision_score(Y_t_rhy[:, j], sc_rhy[:, j]))
-            rhy12_aucs.append(auc)
-            if rcode in core7:
-                rhy7_aucs.append(auc)
-            rhy_res[rcode] = {"n_test": n_pos, "auroc": round(auc, 4), "auprc": round(ap, 4)}
-            print(f"  {rcode:<8} (n_test={n_pos:4d}) -> AUROC = {auc:.4f} | AUPRC = {ap:.4f}")
-    print(f"  Macro Mean Rhythm AUROC (all 12 classes) = {np.mean(rhy12_aucs):.4f} | (7 core classes) = {np.mean(rhy7_aucs):.4f}")
-
-    Y_g_ect = build_label_matrix(records, g_idx, "scp_codes", ["PVC", "PAC"])
-    Y_t_ect = build_label_matrix(records, t_idx, "scp_codes", ["PVC", "PAC"])
-    sc_ect = dual.rhythm.score_labels(T_blocks, Y_g_ect, sim_matrix=Sr_t)
-    ect_res = {}
-    for j, ecode in enumerate(["PVC", "PAC"]):
-        n_pos = int(Y_t_ect[:, j].sum())
-        auc = float(roc_auc_score(Y_t_ect[:, j], sc_ect[:, j]))
-        ap = float(average_precision_score(Y_t_ect[:, j], sc_ect[:, j]))
-        ect_res[ecode] = {"n_test": n_pos, "auroc": round(auc, 4), "auprc": round(ap, 4)}
-        print(f"  {ecode:<8} (n_test={n_pos:4d}, form code) -> AUROC = {auc:.4f} | AUPRC = {ap:.4f}")
-
-    results_json["benchmark2_rhythm"] = {
-        "classes": rhy_res,
-        "macro_auroc_all12": round(float(np.mean(rhy12_aucs)), 4),
-        "macro_auroc_core7": round(float(np.mean(rhy7_aucs)), 4),
-        "ectopy_form_codes": ect_res,
-    }
-
-    # =========================================================================
-    # BENCHMARK 3: All 23 Diagnostic Subclasses (Fold 10, Morphology Index)
-    # =========================================================================
-    all_subs = sorted({s for r in records for s in r["subdiagnostic"]})
-    Y_g_sub = build_label_matrix(records, g_idx, "subdiagnostic", all_subs)
-    Y_t_sub = build_label_matrix(records, t_idx, "subdiagnostic", all_subs)
-    sc_sub = dual.morph.score_labels(T_blocks, Y_g_sub, sim_matrix=Sm_t)
-
-    print("\n" + "=" * 108)
-    print("BENCHMARK 3: All 23 PTB-XL Diagnostic Subclasses (Fold 10, Morphology Index)")
-    print("=" * 108)
-    sub_res = {}
-    sub23_aucs, sub21_aucs = [], []
-    for j, scode in enumerate(all_subs):
-        n_pos = int(Y_t_sub[:, j].sum())
-        n_gal = int(Y_g_sub[:, j].sum())
-        if n_pos >= 1:
-            auc = float(roc_auc_score(Y_t_sub[:, j], sc_sub[:, j]))
-            sub23_aucs.append(auc)
-            if n_pos >= 5:
-                sub21_aucs.append(auc)
-            sub_res[scode] = {"n_gallery": n_gal, "n_test": n_pos, "auroc": round(auc, 4)}
-    for scode, info in sorted(sub_res.items(), key=lambda kv: -kv[1]["auroc"]):
-        print(f"  {scode:<10} (gal={info['n_gallery']:4d}, test={info['n_test']:4d}) -> AUROC = {info['auroc']:.4f}")
-    print(f"  Macro Mean Subclass AUROC (all 23) = {np.mean(sub23_aucs):.4f} | (21 with n>=5) = {np.mean(sub21_aucs):.4f}")
-    results_json["benchmark3_subclass"] = {
-        "classes": sub_res,
-        "macro_auroc_all23": round(float(np.mean(sub23_aucs)), 4),
-        "macro_auroc_21_n5": round(float(np.mean(sub21_aucs)), 4),
-    }
-
-    # =========================================================================
-    # BENCHMARK 4: Simplified Venn-Abers Calibration & Conformal Recall Control
-    # =========================================================================
-    print("\n" + "=" * 108)
-    print("BENCHMARK 4: Simplified Venn-Abers Calibration & Conformal Risk Control (Fold 9 -> Fold 10)")
-    print("=" * 108)
-    print(f"{'Class':<6} | {'AUROC':>6} | {'ECE':>6} | {'VA width':>8} | {'Target >=90% Recall -> Emp Recall (FPR)':<42}")
-    print("-" * 108)
-
-    Sm_c = dual.morph.similarity(C_blocks)
-    Sr_c = dual.rhythm.similarity(C_blocks)
-    cal_tasks = super_classes + ["AFIB"]
-    Y_c_cal = np.hstack([Y_c_sup, Y_c_af])
-    Y_t_cal = np.hstack([Y_t_sup, Y_t_af])
-    sc_cal_c = np.hstack([
-        dual.morph.score_labels(C_blocks, Y_g_sup, sim_matrix=Sm_c),
-        dual.rhythm.score_labels(C_blocks, Y_g_af, sim_matrix=Sr_c),
+    Y_g_cal = np.hstack([
+        build_label_matrix(records, g_idx_all, "superdiagnostic", super_classes),
+        build_label_matrix(records, g_idx_all, "rhythm", ["AFIB"]),
     ])
-    sc_cal_t = np.hstack([sc_sup_t, sc_af_t])
+    Y_v_cal = np.hstack([
+        build_label_matrix(records, v_idx_all, "superdiagnostic", super_classes),
+        build_label_matrix(records, v_idx_all, "rhythm", ["AFIB"]),
+    ])
+    Y_t_cal = np.hstack([
+        build_label_matrix(records, t_idx_all, "superdiagnostic", super_classes),
+        build_label_matrix(records, t_idx_all, "rhythm", ["AFIB"]),
+    ])
+    sc_cal_v = idx_uni.score_labels({"x": Xz_v}, Y_g_cal, sim_matrix=S_uni_v)
+    sc_cal_t = idx_uni.score_labels({"x": Xz_t}, Y_g_cal, sim_matrix=S_uni_t)
 
     cal_res = {}
-    for j, cname in enumerate(cal_tasks):
-        p_pt, p_lo, p_hi = simplified_venn_abers(sc_cal_c[:, j], Y_c_cal[:, j], sc_cal_t[:, j])
+    for j, cname in enumerate(super_classes + ["AFIB"]):
+        p_pt, p_lo, p_hi = simplified_venn_abers(sc_cal_v[:, j], Y_v_cal[:, j], sc_cal_t[:, j])
         auc = float(roc_auc_score(Y_t_cal[:, j], p_pt))
         ece = compute_ece(Y_t_cal[:, j], p_pt, n_bins=10)
         va_w = float(np.mean(p_hi - p_lo))
-        thr = conformal_recall_threshold(sc_cal_c[:, j], Y_c_cal[:, j], target_fnr=0.10)
+        thr = conformal_recall_threshold(sc_cal_v[:, j], Y_v_cal[:, j], target_fnr=0.10)
         preds = (sc_cal_t[:, j] >= thr).astype(int)
         rec = float(np.mean(preds[Y_t_cal[:, j] == 1]))
         fpr = float(np.mean(preds[Y_t_cal[:, j] == 0]))
-        print(f"{cname:<6} | {auc:6.4f} | {ece:6.4f} | {va_w:8.4f} | {rec*100:5.1f}% recall (FPR={fpr*100:4.1f}%)")
         cal_res[cname] = {
             "auroc": round(auc, 4),
             "ece": round(ece, 4),
@@ -494,69 +678,46 @@ def main():
             "conformal_90_recall": round(rec, 4),
             "conformal_90_fpr": round(fpr, 4),
         }
-    results_json["benchmark4_calibration"] = cal_res
+    results_json["benchmark5_calibration"] = cal_res
 
-    # =========================================================================
-    # BENCHMARK 5: Few-Shot Rare-Class Retrieval (N=10, N=25)
-    # =========================================================================
-    print("\n" + "=" * 108)
-    print("BENCHMARK 5: Few-Shot Rare-Class Retrieval (Only N positive labels in Gallery, 0 training)")
-    print("=" * 108)
+    # Few-shot rare-class retrieval
     rare_codes = ["CLBBB", "CRBBB", "WPW", "AFLT", "LAFB", "1AVB"]
-    Y_g_scp = build_label_matrix(records, g_idx, "scp_codes", rare_codes)
-    Y_t_scp = build_label_matrix(records, t_idx, "scp_codes", rare_codes)
-    rng = np.random.default_rng(42)
-
+    Y_g_scp = build_label_matrix(records, g_idx_all, "scp_codes", rare_codes)
+    Y_t_scp = build_label_matrix(records, t_idx_all, "scp_codes", rare_codes)
+    rng_fs = np.random.default_rng(42)
     fewshot_res = {}
     for j, code in enumerate(rare_codes):
         pos_g = np.where(Y_g_scp[:, j] == 1)[0]
         neg_g = np.where(Y_g_scp[:, j] == 0)[0]
         n_tpos = int(Y_t_scp[:, j].sum())
-        if len(pos_g) < 10 or n_tpos < 5:
-            continue
-        use_rhy = code == "AFLT"
-        S_use = Sr_t if use_rhy else Sm_t
-        idx_use = dual.rhythm if use_rhy else dual.morph
-
-        sc_full = idx_use.score_labels(T_blocks, Y_g_scp[:, j : j + 1], sim_matrix=S_use)[:, 0]
+        sc_full = idx_uni.score_labels({"x": Xz_t}, Y_g_scp[:, j : j + 1], sim_matrix=S_uni_t)[:, 0]
         auc_full = float(roc_auc_score(Y_t_scp[:, j], sc_full))
-
         aucs_n = {}
         for n_shot in (10, 25):
             if len(pos_g) < n_shot:
                 continue
             trial_aucs = []
             for _ in range(5):
-                sel_pos = rng.choice(pos_g, size=n_shot, replace=False)
-                sel_neg = rng.choice(neg_g, size=500, replace=False)
+                sel_pos = rng_fs.choice(pos_g, size=n_shot, replace=False)
+                sel_neg = rng_fs.choice(neg_g, size=500, replace=False)
                 sub_g = np.concatenate([sel_pos, sel_neg])
                 sub_y = np.concatenate([np.ones(n_shot), np.zeros(500)]).astype(np.float32)[:, None]
-                sc_fs = idx_use.score_labels(T_blocks, sub_y, sim_matrix=S_use[:, sub_g])[:, 0]
+                sc_fs = idx_uni.score_labels({"x": Xz_t}, sub_y, sim_matrix=S_uni_t[:, sub_g])[:, 0]
                 trial_aucs.append(float(roc_auc_score(Y_t_scp[:, j], sc_fs)))
             aucs_n[str(n_shot)] = round(float(np.mean(trial_aucs)), 4)
-        print(f"  {code:<6} (test_pos={n_tpos:3d}) -> 10-shot: {aucs_n.get('10', float('nan')):.4f} | 25-shot: {aucs_n.get('25', float('nan')):.4f} | Full gallery: {auc_full:.4f}")
         fewshot_res[code] = {"n_test": n_tpos, "full": round(auc_full, 4), **aucs_n}
     results_json["benchmark5_fewshot"] = fewshot_res
 
-    # =========================================================================
-    # BENCHMARK 6: Out-of-Distribution Corrupted Signal Diagnostics
-    # =========================================================================
-    print("\n" + "=" * 108)
-    print("BENCHMARK 6: Out-of-Distribution Corrupted Signal Diagnostics (Mahalanobis Radius vs CSLS)")
-    print("=" * 108)
-    real_ood = dual.morph.ood_diagnostics(T_blocks)
-    real_max_csls = np.max(Sm_t, axis=1)
-    r_p99 = float(np.percentile(real_ood["mahalanobis_radius"], 99))
-    print(
-        f"  Real Fold-10 ECGs (N={len(t_idx)}): Mahalanobis radius median={np.median(real_ood['mahalanobis_radius']):.2f}, "
-        f"95th={np.percentile(real_ood['mahalanobis_radius'], 95):.2f}, 99th={r_p99:.2f}"
-    )
-
+    # OOD diagnostics on unified 2,054D index
+    real_ood = idx_uni.ood_diagnostics({"x": Xz_t})
+    real_max_csls = np.max(S_uni_t, axis=1)
     rng_ood = np.random.default_rng(123)
     t_grid = np.arange(2500)[:, None] / 250.0
     ood_signals = {
         "gaussian_noise_0p5mv": rng_ood.normal(0.0, 0.5, size=(2500, 12)),
-        "powerline_60hz_drift": 0.4 * np.sin(2 * np.pi * 60.0 * t_grid) + 0.2 * np.sin(2 * np.pi * 0.2 * t_grid) + rng_ood.normal(0, 0.01, (2500, 12)),
+        "powerline_60hz_drift": 0.4 * np.sin(2 * np.pi * 60.0 * t_grid)
+        + 0.2 * np.sin(2 * np.pi * 0.2 * t_grid)
+        + rng_ood.normal(0, 0.01, (2500, 12)),
         "powerline_50hz": 0.5 * np.sin(2 * np.pi * 50.0 * t_grid) + rng_ood.normal(0, 0.005, (2500, 12)),
         "near_flatline_1uv": rng_ood.normal(0.0, 0.001, size=(2500, 12)),
         "square_wave_saturation": 5.0 * np.sign(np.sin(2 * np.pi * 2.0 * t_grid)) * np.ones((1, 12)),
@@ -564,22 +725,18 @@ def main():
     ood_res = {
         "real_fold10_mahalanobis_p50": round(float(np.median(real_ood["mahalanobis_radius"])), 3),
         "real_fold10_mahalanobis_p95": round(float(np.percentile(real_ood["mahalanobis_radius"], 95)), 3),
-        "real_fold10_mahalanobis_p99": round(r_p99, 3),
+        "real_fold10_mahalanobis_p99": round(float(np.percentile(real_ood["mahalanobis_radius"], 99)), 3),
         "corrupted_cases": {},
     }
     for name, sig in ood_signals.items():
         feats = extract_0p_ecg(sig, fs=250.0)
-        qb = {k: feats[k][None, :] for k in feats}
-        diag = dual.morph.ood_diagnostics(qb)
-        mcsls = float(np.max(dual.morph.similarity(qb)))
+        xq = np.hstack([feats[k] for k in ALL_BLOCKS])[None, :].astype(np.float32)
+        diag = idx_uni.ood_diagnostics({"x": xq})
+        mcsls = float(np.max(idx_uni.similarity({"x": xq})))
         csls_pct = float(np.mean(real_max_csls <= mcsls) * 100.0)
         rad = float(diag["mahalanobis_radius"][0])
         rad_pct = float(np.mean(real_ood["mahalanobis_radius"] <= rad) * 100.0)
         z5 = float(diag["outlier_z5_fraction"][0])
-        print(
-            f"  {name:<26} -> Mahalanobis={rad:6.2f} ({rad_pct:5.1f}th pct of real) | "
-            f"|z|>5={z5:5.3f} | max_CSLS={mcsls:.3f} ({csls_pct:4.1f}th pct)"
-        )
         ood_res["corrupted_cases"][name] = {
             "mahalanobis_radius": round(rad, 3),
             "real_test_radius_percentile": round(rad_pct, 2),
@@ -587,11 +744,43 @@ def main():
             "max_csls_similarity": round(mcsls, 4),
             "real_test_csls_percentile": round(csls_pct, 2),
         }
-    results_json["benchmark6_ood"] = ood_res
+    results_json["benchmark5_ood"] = ood_res
+
+    # =========================================================================
+    # Per-record Fold-10 prediction archive + SHA-256 verification manifest
+    # =========================================================================
+    if not args.no_save_predictions:
+        pred_arrays: dict[str, np.ndarray] = {
+            "fold10_ecg_id": np.array([records[i]["ecg_id"] for i in t_idx_all], dtype=np.int64),
+            "fold10_patient_id": np.array([records[i]["patient_id"] for i in t_idx_all], dtype=np.int64),
+        }
+        for task in OFFICIAL_TASKS:
+            spec = task_specs_all[task]
+            pred_arrays[f"mask__{task}"] = spec["tm"].astype(np.bool_)
+            pred_arrays[f"y_true__{task}"] = spec["Yt"].astype(np.uint8)
+            pred_arrays[f"classes__{task}"] = np.array(spec["classes"], dtype="U32")
+            for mkey, tmap in f10_scores.items():
+                pred_arrays[f"score__{mkey}__{task}"] = tmap[task].astype(np.float32)
+
+        pred_path = PRED_DIR / "ptbxl_fold10_predictions.npz"
+        pred_meta = save_predictions_npz(pred_path, pred_arrays)
+        manifest_path = RESULTS_DIR / "predictions_manifest.json"
+        manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+        manifest["ptbxl_fold10"] = {
+            "n_test_records": int(len(t_idx_all)),
+            "n_test_patients": int(len(set(records[i]["patient_id"] for i in t_idx_all))),
+            **pred_meta,
+        }
+        write_manifest(manifest_path, manifest)
+        print(
+            f"\nSaved Fold-10 per-record predictions to {pred_path} "
+            f"({pred_meta['size_bytes'] / 1e6:.2f} MB, sha256={pred_meta['sha256'][:16]}...)",
+            flush=True,
+        )
 
     out_path = RESULTS_DIR / "ptbxl_tier1_results.json"
     out_path.write_text(json.dumps(results_json, indent=2) + "\n")
-    print(f"\nSaved full results to {out_path}")
+    print(f"Saved full PTB-XL results to {out_path} (total wall time {time.perf_counter() - t_start:.1f}s)", flush=True)
 
 
 if __name__ == "__main__":

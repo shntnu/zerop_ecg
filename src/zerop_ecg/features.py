@@ -34,6 +34,13 @@ _KORS_PROJ = KORS_MATRIX.T @ np.linalg.inv(KORS_MATRIX @ KORS_MATRIX.T) @ KORS_M
 # Independent leads in CANONICAL_LEADS: [I, II, V1, V2, V3, V4, V5, V6]
 INDEP_LEAD_IDX = [0, 1, 6, 7, 8, 9, 10, 11]
 
+# Exact sub-block slices inside the 1,384D torso feature vector
+TORSO_SUBBLOCK_SLICES: dict[str, slice] = {
+    "torso_phase_warped": slice(0, 848),   # 728D phase-warped 8-lead sub-beats + 120D oriented 3D VCG
+    "torso_spectral": slice(848, 912),     # 64D shift-invariant 8-lead beat spectral bandpower
+    "torso_clinical": slice(912, 1384),    # 472D 12-lead clinical measurements, vector axes, territories, hypertrophy
+}
+
 # Fixed analytical Butterworth SOS filters at 250 Hz (zero learned parameters)
 _SOS_LP_45 = butter(4, 45.0, btype="lowpass", fs=250.0, output="sos")
 _SOS_BP_R = butter(3, [1.0, 35.0], btype="bandpass", fs=250.0, output="sos")
@@ -350,6 +357,187 @@ def _atrial_spectral_features(sig_125hz: np.ndarray, qrs_rms: float) -> np.ndarr
     ], dtype=np.float64)
 
 
+def _whole_strip_spectral_12l(ecg_clean: np.ndarray, ecg_raw: np.ndarray, fs: float = 250.0) -> np.ndarray:
+    """Whole-strip 12-lead multi-band spectral power (8 bands x 2 x 12 leads = 192D)."""
+    n = len(ecg_clean)
+    if n < 32:
+        return np.zeros(192, dtype=np.float64)
+    win = np.hanning(n)[:, None]
+    spec_lp = np.abs(np.fft.rfft((ecg_clean - np.mean(ecg_clean, axis=0, keepdims=True)) * win, axis=0)) ** 2
+    spec_raw = np.abs(np.fft.rfft((ecg_raw - np.mean(ecg_raw, axis=0, keepdims=True)) * win, axis=0)) ** 2
+    freqs = np.fft.rfftfreq(n, d=1.0 / fs)
+
+    tot_lp = np.sum(spec_lp[(freqs >= 0.5) & (freqs <= 45.0)], axis=0) + 1e-8
+    tot_all = tot_lp + np.sum(spec_raw[(freqs > 45.0) & (freqs <= 115.0)], axis=0)
+
+    lp_bands = [(0.5, 2.0), (2.0, 4.0), (4.0, 6.0), (6.0, 9.0), (9.0, 14.0), (14.0, 25.0), (25.0, 45.0)]
+    feats = []
+    for f0, f1 in lp_bands:
+        m = (freqs >= f0) & (freqs < f1)
+        bp = np.sum(spec_lp[m], axis=0)
+        feats.append(bp / tot_all)
+        feats.append(np.log1p(bp / max(1, n)))
+
+    m_hf = (freqs >= 45.0) & (freqs <= min(115.0, 0.48 * fs))
+    bp_hf = np.sum(spec_raw[m_hf], axis=0) if np.any(m_hf) else np.zeros(ecg_clean.shape[1], dtype=np.float64)
+    feats.append(bp_hf / tot_all)
+    feats.append(np.log1p(bp_hf / max(1, n)))
+    return np.concatenate(feats)
+
+
+def _compute_beat_retaining_waveform(
+    ecg_raw: np.ndarray,
+    ecg_clean: np.ndarray,
+    raw_beats: np.ndarray,
+    raw_tp: np.ndarray,
+    peaks: np.ndarray,
+    fs: float = 250.0,
+) -> np.ndarray:
+    """
+    Stronger beat-retaining waveform baseline (2,037D) combining:
+      - 12-lead median beat (1,200D)
+      - 12-lead beat-to-beat waveform IQR dispersion (600D)
+      - 12-lead beat-to-beat P90-P10 & max deviation + beat-to-median correlation quantiles (29D)
+      - Whole-strip 12-lead multi-band spectral power across 0.5 to 115 Hz (192D)
+      - Basic RR interval quantiles and variability (16D)
+    """
+    raw_beat_100 = raw_tp[:200].reshape(100, 2, 12).mean(axis=1).ravel()  # 1,200D
+
+    if len(raw_beats) >= 3:
+        rb200 = raw_beats[:, :200, :]
+        iqr_200 = np.percentile(rb200, 75, axis=0) - np.percentile(rb200, 25, axis=0)
+        iqr_50 = iqr_200.reshape(50, 4, 12).mean(axis=1).ravel()  # 600D
+
+        p90_10_lead = np.mean(np.percentile(rb200, 90, axis=0) - np.percentile(rb200, 10, axis=0), axis=0)  # 12D
+        med_200 = np.median(rb200, axis=0, keepdims=True)
+        max_dev_lead = np.mean(np.max(np.abs(rb200 - med_200), axis=0), axis=0)  # 12D
+
+        b_flat = raw_beats[:, 50:150, :].reshape(len(raw_beats), -1)
+        m_flat = np.median(b_flat, axis=0)
+        m_norm = np.linalg.norm(m_flat) + 1e-6
+        b_norm = np.linalg.norm(b_flat, axis=1) + 1e-6
+        corrs = (b_flat @ m_flat) / (b_norm * m_norm)
+        corr_q = np.array(
+            [
+                float(np.min(corrs)),
+                float(np.percentile(corrs, 10)),
+                float(np.percentile(corrs, 25)),
+                float(np.median(corrs)),
+                float(np.std(corrs)),
+            ],
+            dtype=np.float64,
+        )  # 5D
+    else:
+        iqr_50 = np.zeros(600, dtype=np.float64)
+        p90_10_lead = np.zeros(12, dtype=np.float64)
+        max_dev_lead = np.zeros(12, dtype=np.float64)
+        corr_q = np.zeros(5, dtype=np.float64)
+
+    spec_strip = _whole_strip_spectral_12l(ecg_clean, ecg_raw, fs=fs)  # 192D
+
+    T = len(ecg_clean)
+    if len(peaks) >= 3:
+        rr = np.diff(peaks) / fs
+        rr_med = float(np.median(rr)) + 1e-6
+        rr_mean = float(np.mean(rr))
+        rr_std = float(np.std(rr))
+        rr_q = np.percentile(rr, [0, 10, 25, 50, 75, 90, 100])
+        rr_iqr = float(rr_q[4] - rr_q[2])
+        drr = np.diff(rr)
+        rmssd = float(np.sqrt(np.mean(drr ** 2))) if len(drr) >= 1 else 0.0
+        pnn50 = float(np.mean(np.abs(drr) > 0.05)) if len(drr) >= 1 else 0.0
+        ac1 = (
+            float(np.corrcoef(rr[:-1], rr[1:])[0, 1])
+            if (len(rr) >= 4 and np.std(rr[:-1]) > 1e-6 and np.std(rr[1:]) > 1e-6)
+            else 0.0
+        )
+        ac2 = (
+            float(np.corrcoef(rr[:-2], rr[2:])[0, 1])
+            if (len(rr) >= 5 and np.std(rr[:-2]) > 1e-6 and np.std(rr[2:]) > 1e-6)
+            else 0.0
+        )
+        rr_basic = np.concatenate([
+            np.array([float(len(peaks)) / max(T / fs, 1e-3)], dtype=np.float64),
+            rr_q.astype(np.float64),
+            np.array(
+                [
+                    rr_mean,
+                    rr_std,
+                    rr_iqr / rr_med,
+                    rr_std / rr_med,
+                    rmssd / rr_med,
+                    pnn50,
+                    ac1,
+                    ac2,
+                ],
+                dtype=np.float64,
+            ),
+        ])  # 16D
+    else:
+        rr_basic = np.zeros(16, dtype=np.float64)
+
+    vec = np.concatenate([raw_beat_100, iqr_50, p90_10_lead, max_dev_lead, corr_q, spec_strip, rr_basic])
+    return np.nan_to_num(vec, 0.0, posinf=0.0, neginf=0.0).astype(np.float32)
+
+
+def extract_beat_retaining_waveform(ecg_raw: np.ndarray, fs: float = 250.0) -> np.ndarray:
+    """Fast standalone extractor for the 2,037D beat-retaining waveform baseline."""
+    T_raw = len(ecg_raw)
+    if abs(fs - 250.0) < 1e-3 and T_raw > 30:
+        ecg_lp = sosfiltfilt(_SOS_LP_45, ecg_raw, axis=0)
+        ecg_r = sosfiltfilt(_SOS_BP_R, ecg_raw, axis=0)
+    else:
+        sos_lp = butter(4, min(45.0, 0.45 * fs), btype="lowpass", fs=fs, output="sos")
+        sos_r = butter(3, [1.0, min(35.0, 0.40 * fs)], btype="bandpass", fs=fs, output="sos")
+        ecg_lp = sosfiltfilt(sos_lp, ecg_raw, axis=0)
+        ecg_r = sosfiltfilt(sos_r, ecg_raw, axis=0)
+
+    ecg = _remove_baseline_dual_median(ecg_lp, fs=fs)
+    l8 = ecg[:, INDEP_LEAD_IDX]
+    vcg = l8 @ KORS_MATRIX.T
+    residual = l8 - (l8 @ _KORS_PROJ)
+    vcg_r = ecg_r[:, INDEP_LEAD_IDX] @ KORS_MATRIX.T
+
+    peaks = _detect_r_peaks_vcg(vcg_r, vcg, fs=fs)
+    rr_med_samp = float(np.median(np.diff(peaks))) if len(peaks) >= 3 else 0.85 * fs
+
+    pre, post = 90, 130
+    L = pre + post
+    T = len(vcg)
+    valid_peaks = [p for p in peaks if (p - pre >= 0 and p + post <= T)]
+    if len(valid_peaks) < 2:
+        p0 = int(np.clip(np.argmax(np.linalg.norm(vcg, axis=1)), pre, max(pre, T - post)))
+        if p0 - pre >= 0 and p0 + post <= T:
+            valid_peaks = [p0]
+        else:
+            pad = max(0, L - T)
+            vcg = np.pad(vcg, ((0, pad), (0, 0)))
+            residual = np.pad(residual, ((0, pad), (0, 0)))
+            ecg = np.pad(ecg, ((0, pad), (0, 0)))
+            ecg_raw = np.pad(ecg_raw, ((0, pad), (0, 0)))
+            valid_peaks = [pre]
+
+    vcg_beats = np.stack([vcg[p - pre : p + post] for p in valid_peaks], axis=0)
+    res_beats = np.stack([residual[p - pre : p + post] for p in valid_peaks], axis=0)
+    raw_beats = np.stack([ecg[p - pre : p + post] for p in valid_peaks], axis=0)
+
+    tp_lo_b = max(0, int(round(pre - min(88.0, 0.42 * rr_med_samp))))
+    tp_hi_b = max(tp_lo_b + 10, pre - 32)
+    v_tp_vel = np.linalg.norm(np.diff(vcg_beats[:, tp_lo_b:tp_hi_b, :], axis=1), axis=2)
+    k_flat = min(10, max(1, v_tp_vel.shape[1] - 1))
+    flat_idx = tp_lo_b + np.argpartition(v_tp_vel, k_flat - 1, axis=1)[:, :k_flat]
+    b_rows = np.arange(len(vcg_beats))[:, None]
+    vcg_beats -= np.median(vcg_beats[b_rows, flat_idx, :], axis=1, keepdims=True)
+    res_beats -= np.median(res_beats[b_rows, flat_idx, :], axis=1, keepdims=True)
+    raw_beats -= np.median(raw_beats[b_rows, flat_idx, :], axis=1, keepdims=True)
+
+    _, _, raw_beats, _ = _align_beats_to_median(vcg_beats, res_beats, raw_beats, pre=pre, max_lag=5)
+    raw_med = np.median(raw_beats, axis=0)
+    _, _, _, _, _, _, _, _, tp_base = _delineate_median_beat(raw_med, rr_med_samp=rr_med_samp, pre=pre)
+    raw_tp = raw_med - tp_base[None, :]
+    return _compute_beat_retaining_waveform(ecg_raw, ecg, raw_beats, raw_tp, peaks, fs=fs)
+
+
 def _beat_spectral_bank_8l(l8_pq: np.ndarray, fs: float = 250.0) -> np.ndarray:
     """Shift-invariant 8-lead log bandpower bank across the median beat."""
     n = len(l8_pq)
@@ -423,6 +611,7 @@ def extract_0p_ecg(ecg_raw: np.ndarray, fs: float = 250.0) -> dict:
             vcg = np.pad(vcg, ((0, pad), (0, 0)))
             residual = np.pad(residual, ((0, pad), (0, 0)))
             ecg = np.pad(ecg, ((0, pad), (0, 0)))
+            ecg_raw = np.pad(ecg_raw, ((0, pad), (0, 0)))
             ecg_hf = np.pad(ecg_hf, ((0, pad), (0, 0)))
             ecg_fqrs = np.pad(ecg_fqrs, ((0, pad), (0, 0)))
             T = len(vcg)
@@ -937,6 +1126,7 @@ def extract_0p_ecg(ecg_raw: np.ndarray, fs: float = 250.0) -> dict:
     track = track / (np.linalg.norm(track) + 1e-6)
 
     raw_beat_100 = raw_tp[:200].reshape(100, 2, 12).mean(axis=1).ravel()
+    waveform_rich = _compute_beat_retaining_waveform(ecg_raw, ecg, raw_beats, raw_tp, peaks, fs=fs)
 
     return {
         "intrinsic": np.nan_to_num(intrinsic_vec, 0.0, posinf=0.0, neginf=0.0).astype(np.float32),
@@ -945,4 +1135,5 @@ def extract_0p_ecg(ecg_raw: np.ndarray, fs: float = 250.0) -> dict:
         "rhythm": np.nan_to_num(rhythm_vec, 0.0, posinf=0.0, neginf=0.0).astype(np.float32),
         "track": np.nan_to_num(track, 0.0, posinf=0.0, neginf=0.0).astype(np.float32),
         "raw_beat": np.nan_to_num(raw_beat_100, 0.0, posinf=0.0, neginf=0.0).astype(np.float32),
+        "waveform_rich": waveform_rich,
     }

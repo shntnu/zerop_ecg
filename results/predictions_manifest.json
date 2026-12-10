@@ -1,0 +1,1942 @@
+{
+  "ptbxl_fold10": {
+    "n_test_records": 2198,
+    "n_test_patients": 1904,
+    "file": "ptbxl_fold10_predictions.npz",
+    "size_bytes": 51147660,
+    "sha256": "f5b2e7ade553ae1fcf22ac3fd5370065305d0b0586def970bdb54ff9b5fe83b4",
+    "arrays": {
+      "classes__all": {
+        "shape": [
+          71
+        ],
+        "dtype": "<U32"
+      },
+      "classes__diagnostic": {
+        "shape": [
+          44
+        ],
+        "dtype": "<U32"
+      },
+      "classes__form": {
+        "shape": [
+          19
+        ],
+        "dtype": "<U32"
+      },
+      "classes__rhythm": {
+        "shape": [
+          12
+        ],
+        "dtype": "<U32"
+      },
+      "classes__subdiagnostic": {
+        "shape": [
+          23
+        ],
+        "dtype": "<U32"
+      },
+      "classes__superdiagnostic": {
+        "shape": [
+          5
+        ],
+        "dtype": "<U32"
+      },
+      "fold10_ecg_id": {
+        "shape": [
+          2198
+        ],
+        "dtype": "int64"
+      },
+      "fold10_patient_id": {
+        "shape": [
+          2198
+        ],
+        "dtype": "int64"
+      },
+      "mask__all": {
+        "shape": [
+          2198
+        ],
+        "dtype": "bool"
+      },
+      "mask__diagnostic": {
+        "shape": [
+          2198
+        ],
+        "dtype": "bool"
+      },
+      "mask__form": {
+        "shape": [
+          2198
+        ],
+        "dtype": "bool"
+      },
+      "mask__rhythm": {
+        "shape": [
+          2198
+        ],
+        "dtype": "bool"
+      },
+      "mask__subdiagnostic": {
+        "shape": [
+          2198
+        ],
+        "dtype": "bool"
+      },
+      "mask__superdiagnostic": {
+        "shape": [
+          2198
+        ],
+        "dtype": "bool"
+      },
+      "score__ladder__L0a_raw_cosine_csls0__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0a_raw_cosine_csls0__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0a_raw_cosine_csls0__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0a_raw_cosine_csls0__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0a_raw_cosine_csls0__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0a_raw_cosine_csls0__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0b_raw_cosine_plus_csls__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0b_raw_cosine_plus_csls__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0b_raw_cosine_plus_csls__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0b_raw_cosine_plus_csls__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0b_raw_cosine_plus_csls__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L0b_raw_cosine_plus_csls__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L1_winsor_diag_zscore_plus_csls__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L1_winsor_diag_zscore_plus_csls__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L1_winsor_diag_zscore_plus_csls__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L1_winsor_diag_zscore_plus_csls__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L1_winsor_diag_zscore_plus_csls__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L1_winsor_diag_zscore_plus_csls__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L2_zca_power_whiten_plus_csls__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L2_zca_power_whiten_plus_csls__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L2_zca_power_whiten_plus_csls__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L2_zca_power_whiten_plus_csls__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L2_zca_power_whiten_plus_csls__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__ladder__L2_zca_power_whiten_plus_csls__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__12sl__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__12sl__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__12sl__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__12sl__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__12sl__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__12sl__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__beat_retaining_waveform__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__beat_retaining_waveform__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__beat_retaining_waveform__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__beat_retaining_waveform__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__beat_retaining_waveform__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__beat_retaining_waveform__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__ecgdeli__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__ecgdeli__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__ecgdeli__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__ecgdeli__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__ecgdeli__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__ecgdeli__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__median_beat__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__median_beat__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__median_beat__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__median_beat__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__median_beat__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__median_beat__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_atrial__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_atrial__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_atrial__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_atrial__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_atrial__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_atrial__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_intrinsic__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_intrinsic__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_intrinsic__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_intrinsic__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_intrinsic__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_intrinsic__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_rhythm__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_rhythm__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_rhythm__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_rhythm__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_rhythm__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_rhythm__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_torso__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_torso__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_torso__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_torso__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_torso__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_torso__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_atrial__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_atrial__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_atrial__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_atrial__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_atrial__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_atrial__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_intrinsic__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_intrinsic__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_intrinsic__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_intrinsic__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_intrinsic__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_intrinsic__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_rhythm__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_rhythm__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_rhythm__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_rhythm__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_rhythm__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_rhythm__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_clinical__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_clinical__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_clinical__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_clinical__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_clinical__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_clinical__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_phase_warped__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_phase_warped__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_phase_warped__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_phase_warped__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_phase_warped__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_phase_warped__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_spectral__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_spectral__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_spectral__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_spectral__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_spectral__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__only_torso_spectral__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__unig__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__unig__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__unig__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__unig__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__unig__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__unig__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_ecg__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_ecg__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_ecg__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_ecg__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_ecg__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_ecg__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_plus_unig__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_plus_unig__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_plus_unig__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_plus_unig__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_plus_unig__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_plus_unig__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__12sl__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__12sl__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__12sl__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__12sl__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__12sl__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__12sl__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__beat_retaining_waveform__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__beat_retaining_waveform__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__beat_retaining_waveform__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__beat_retaining_waveform__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__beat_retaining_waveform__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__beat_retaining_waveform__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__ecgdeli__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__ecgdeli__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__ecgdeli__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__ecgdeli__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__ecgdeli__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__ecgdeli__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__median_beat__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__median_beat__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__median_beat__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__median_beat__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__median_beat__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__median_beat__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_atrial__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_atrial__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_atrial__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_atrial__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_atrial__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_atrial__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_intrinsic__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_intrinsic__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_intrinsic__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_intrinsic__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_intrinsic__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_intrinsic__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_rhythm__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_rhythm__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_rhythm__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_rhythm__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_rhythm__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_rhythm__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_torso__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_torso__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_torso__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_torso__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_torso__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_torso__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_atrial__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_atrial__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_atrial__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_atrial__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_atrial__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_atrial__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_intrinsic__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_intrinsic__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_intrinsic__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_intrinsic__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_intrinsic__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_intrinsic__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_rhythm__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_rhythm__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_rhythm__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_rhythm__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_rhythm__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_rhythm__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_clinical__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_clinical__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_clinical__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_clinical__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_clinical__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_clinical__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_phase_warped__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_phase_warped__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_phase_warped__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_phase_warped__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_phase_warped__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_phase_warped__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_spectral__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_spectral__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_spectral__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_spectral__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_spectral__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__only_torso_spectral__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__unig__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__unig__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__unig__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__unig__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__unig__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__unig__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_ecg__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_ecg__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_ecg__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_ecg__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_ecg__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_ecg__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_plus_unig__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_plus_unig__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_plus_unig__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_plus_unig__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_plus_unig__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_plus_unig__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "y_true__all": {
+        "shape": [
+          2198,
+          71
+        ],
+        "dtype": "uint8"
+      },
+      "y_true__diagnostic": {
+        "shape": [
+          2158,
+          44
+        ],
+        "dtype": "uint8"
+      },
+      "y_true__form": {
+        "shape": [
+          880,
+          19
+        ],
+        "dtype": "uint8"
+      },
+      "y_true__rhythm": {
+        "shape": [
+          2098,
+          12
+        ],
+        "dtype": "uint8"
+      },
+      "y_true__subdiagnostic": {
+        "shape": [
+          2158,
+          23
+        ],
+        "dtype": "uint8"
+      },
+      "y_true__superdiagnostic": {
+        "shape": [
+          2158,
+          5
+        ],
+        "dtype": "uint8"
+      }
+    }
+  },
+  "cpsc2018_all": {
+    "n_records": 6877,
+    "file": "cpsc2018_predictions.npz",
+    "size_bytes": 3157540,
+    "sha256": "9315e9e2602e58ffd4fa50f8d566280066764d2b30a923d1fc0891b6eee8d17d",
+    "arrays": {
+      "classes": {
+        "shape": [
+          9
+        ],
+        "dtype": "<U32"
+      },
+      "cpsc_record_id": {
+        "shape": [
+          6877
+        ],
+        "dtype": "<U32"
+      },
+      "score__logreg__beat_retaining_waveform": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__median_beat": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_atrial": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_intrinsic": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_rhythm": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__minus_torso": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__logreg__zerop_ecg": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__beat_retaining_waveform": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__median_beat": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_atrial": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_intrinsic": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_rhythm": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__minus_torso": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "score__retrieval__zerop_ecg": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "float32"
+      },
+      "y_true": {
+        "shape": [
+          6877,
+          9
+        ],
+        "dtype": "uint8"
+      }
+    }
+  }
+}

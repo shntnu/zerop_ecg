@@ -49,11 +49,19 @@ class UnsupervisedWhitener:
          Mahalanobis radii for out-of-distribution signal detection)
     """
 
-    def __init__(self, clip: float = 6.0, soft_clip: bool = True, gamma: float = 0.50, reg: float = 0.20):
+    def __init__(
+        self,
+        clip: float = 6.0,
+        soft_clip: bool = True,
+        gamma: float = 0.50,
+        reg: float = 0.20,
+        standardize: bool = True,
+    ):
         self.clip = clip
         self.soft_clip = soft_clip
         self.gamma = gamma
         self.reg = reg
+        self.standardize = standardize
         self.keep_: np.ndarray | None = None
         self.center_: np.ndarray | None = None
         self.scale_: np.ndarray | None = None
@@ -62,6 +70,14 @@ class UnsupervisedWhitener:
 
     def fit(self, X_gallery: np.ndarray) -> "UnsupervisedWhitener":
         X = X_gallery.astype(np.float64)
+        if not self.standardize:
+            self.keep_ = np.ones(X.shape[1], dtype=bool)
+            self.center_ = np.zeros(X.shape[1], dtype=np.float64)
+            self.scale_ = np.ones(X.shape[1], dtype=np.float64)
+            self.W_ = None
+            self.gallery_radii_ = np.sort(np.linalg.norm(X, axis=1).astype(np.float32))
+            return self
+
         med = np.median(X, axis=0)
         q75, q25 = np.percentile(X, [75, 25], axis=0)
         iqr_s = (q75 - q25) / 1.349
@@ -92,9 +108,13 @@ class UnsupervisedWhitener:
         return self
 
     def raw_zscores(self, X: np.ndarray) -> np.ndarray:
+        if not self.standardize:
+            return X.astype(np.float64)
         return ((X.astype(np.float64) - self.center_) / self.scale_)[:, self.keep_]
 
     def _scale(self, X: np.ndarray) -> np.ndarray:
+        if not self.standardize:
+            return X.astype(np.float64)
         Z = self.raw_zscores(X)
         if self.clip is None:
             return Z
@@ -209,12 +229,16 @@ class WhitenedZeroPIndex:
         csls_k: int = 20,
         temp: float = 0.12,
         clip: float = 6.0,
+        standardize: bool = True,
     ):
         self.block_names = list(block_names)
         self.csls_k = csls_k
         self.temp = temp
+        self.standardize = standardize
         X_g = self._concat(gallery_blocks)
-        self.whitener = UnsupervisedWhitener(clip=clip, soft_clip=True, gamma=gamma, reg=reg).fit(X_g)
+        self.whitener = UnsupervisedWhitener(
+            clip=clip, soft_clip=True, gamma=gamma, reg=reg, standardize=standardize
+        ).fit(X_g)
         self.G = self.whitener.transform(X_g)
         self.r_g = compute_gallery_hubness(self.G, csls_k=csls_k) if csls_k > 0 else None
 

@@ -1,131 +1,1022 @@
 {
-  "n_external": 999,
-  "query_sec_unified": 0.196,
-  "query_sec_dual": 0.347,
-  "classes": {
+  "n_source_gallery": 17418,
+  "n_source_val": 2183,
+  "n_external": 6877,
+  "shards": [
+    "g1",
+    "g2",
+    "g3",
+    "g4",
+    "g5",
+    "g6",
+    "g7"
+  ],
+  "validation_grids": {
+    "retrieval_reg": [
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1.0
+    ],
+    "retrieval_temp": [
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.16,
+      0.2,
+      0.3
+    ],
+    "logreg_C": [
+      0.0001,
+      0.0003,
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "csls_k": 20,
+    "clip": 6.0
+  },
+  "class_counts": {
     "NORM (Sinus Normal)": {
-      "modality": "morph",
       "n_gallery": 7596,
-      "n_pos": 135,
-      "raw_12l_knn_auroc": 0.8409,
-      "raw_12l_llr_auroc": 0.8481,
-      "zerop_unified_auroc": 0.8846,
-      "zerop_dual_auroc": 0.8723,
-      "supervised_logreg_auroc": 0.8758,
-      "supervised_mlp_auroc": 0.8703,
-      "zerop_unified_auprc": 0.5514
+      "n_val": 955,
+      "n_external": 918
     },
     "AFIB (Atrial Fib)": {
-      "modality": "rhythm",
       "n_gallery": 1211,
-      "n_pos": 180,
-      "raw_12l_knn_auroc": 0.8432,
-      "raw_12l_llr_auroc": 0.9597,
-      "zerop_unified_auroc": 0.9904,
-      "zerop_dual_auroc": 0.9916,
-      "supervised_logreg_auroc": 0.9881,
-      "supervised_mlp_auroc": 0.9869,
-      "zerop_unified_auprc": 0.969
+      "n_val": 151,
+      "n_external": 1221
     },
     "CLBBB (Left BBB)": {
-      "modality": "morph",
       "n_gallery": 428,
-      "n_pos": 30,
-      "raw_12l_knn_auroc": 0.9796,
-      "raw_12l_llr_auroc": 0.9977,
-      "zerop_unified_auroc": 0.9975,
-      "zerop_dual_auroc": 0.9972,
-      "supervised_logreg_auroc": 0.9927,
-      "supervised_mlp_auroc": 0.9662,
-      "zerop_unified_auprc": 0.9559
+      "n_val": 54,
+      "n_external": 236
     },
     "RBBB (Comp/Incomp)": {
-      "modality": "morph",
       "n_gallery": 1326,
-      "n_pos": 270,
-      "raw_12l_knn_auroc": 0.9569,
-      "raw_12l_llr_auroc": 0.9698,
-      "zerop_unified_auroc": 0.9882,
-      "zerop_dual_auroc": 0.9874,
-      "supervised_logreg_auroc": 0.9781,
-      "supervised_mlp_auroc": 0.9793,
-      "zerop_unified_auprc": 0.9692
+      "n_val": 166,
+      "n_external": 1857
     },
     "1AVB (1st-deg AVB)": {
-      "modality": "morph",
       "n_gallery": 634,
-      "n_pos": 102,
-      "raw_12l_knn_auroc": 0.5344,
-      "raw_12l_llr_auroc": 0.8945,
-      "zerop_unified_auroc": 0.9122,
-      "zerop_dual_auroc": 0.8958,
-      "supervised_logreg_auroc": 0.9354,
-      "supervised_mlp_auroc": 0.8879,
-      "zerop_unified_auprc": 0.751
+      "n_val": 80,
+      "n_external": 722
     },
     "STD (ST Depression)": {
-      "modality": "morph",
       "n_gallery": 807,
-      "n_pos": 114,
-      "raw_12l_knn_auroc": 0.6491,
-      "raw_12l_llr_auroc": 0.6632,
-      "zerop_unified_auroc": 0.6417,
-      "zerop_dual_auroc": 0.6402,
-      "supervised_logreg_auroc": 0.7091,
-      "supervised_mlp_auroc": 0.7132,
-      "zerop_unified_auprc": 0.1649
+      "n_val": 101,
+      "n_external": 869
     },
     "STE (ST Elevation)": {
-      "modality": "morph",
       "n_gallery": 22,
-      "n_pos": 31,
-      "raw_12l_knn_auroc": 0.5379,
-      "raw_12l_llr_auroc": 0.5438,
-      "zerop_unified_auroc": 0.5766,
-      "zerop_dual_auroc": 0.5941,
-      "supervised_logreg_auroc": 0.6028,
-      "supervised_mlp_auroc": 0.3672,
-      "zerop_unified_auprc": 0.0948
+      "n_val": 3,
+      "n_external": 220
     },
     "PAC (Prem Atrial)": {
-      "modality": "rhythm",
       "n_gallery": 318,
-      "n_pos": 99,
-      "raw_12l_knn_auroc": 0.5484,
-      "raw_12l_llr_auroc": 0.6467,
-      "zerop_unified_auroc": 0.9094,
-      "zerop_dual_auroc": 0.9031,
-      "supervised_logreg_auroc": 0.8761,
-      "supervised_mlp_auroc": 0.8573,
-      "zerop_unified_auprc": 0.6681
+      "n_val": 40,
+      "n_external": 616
     },
     "PVC (Prem Ventric)": {
-      "modality": "rhythm",
       "n_gallery": 915,
-      "n_pos": 102,
-      "raw_12l_knn_auroc": 0.5398,
-      "raw_12l_llr_auroc": 0.6008,
-      "zerop_unified_auroc": 0.9258,
-      "zerop_dual_auroc": 0.9335,
-      "supervised_logreg_auroc": 0.9279,
-      "supervised_mlp_auroc": 0.9197,
-      "zerop_unified_auprc": 0.7786
+      "n_val": 114,
+      "n_external": 700
     }
   },
-  "macro_orig_7": {
-    "raw_knn": 0.7631,
-    "raw_llr": 0.8395,
-    "zerop_unified": 0.8559,
-    "zerop_dual": 0.8541,
-    "supervised_logreg": 0.8689,
-    "supervised_mlp": 0.8244
+  "methods": {
+    "retrieval": {
+      "median_beat": {
+        "dim": 1200,
+        "val_auroc_ptbxl_f9": 0.8657,
+        "macro_auroc_all9": 0.78,
+        "macro_auprc_all9": 0.4884,
+        "elapsed_sec": 18.85,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.8802,
+            "auprc": 0.4988
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9593,
+            "auprc": 0.8714
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9657,
+            "auprc": 0.8689
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9701,
+            "auprc": 0.9336
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9156,
+            "auprc": 0.7458
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.6544,
+            "auprc": 0.1673
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.5215,
+            "auprc": 0.0537
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.5866,
+            "auprc": 0.1179
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.5662,
+            "auprc": 0.138
+          }
+        },
+        "reg": 0.5,
+        "temp": 0.12
+      },
+      "beat_retaining_waveform": {
+        "dim": 2037,
+        "val_auroc_ptbxl_f9": 0.9224,
+        "macro_auroc_all9": 0.8549,
+        "macro_auprc_all9": 0.603,
+        "elapsed_sec": 22.53,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9039,
+            "auprc": 0.5954
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.981,
+            "auprc": 0.9309
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9653,
+            "auprc": 0.8625
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9789,
+            "auprc": 0.9504
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.8973,
+            "auprc": 0.6845
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.6463,
+            "auprc": 0.1822
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.5312,
+            "auprc": 0.0571
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8684,
+            "auprc": 0.4549
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9223,
+            "auprc": 0.709
+          }
+        },
+        "reg": 0.2,
+        "temp": 0.08
+      },
+      "zerop_ecg": {
+        "dim": 2054,
+        "val_auroc_ptbxl_f9": 0.9368,
+        "macro_auroc_all9": 0.8684,
+        "macro_auprc_all9": 0.6402,
+        "elapsed_sec": 22.05,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.918,
+            "auprc": 0.6568
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9868,
+            "auprc": 0.953
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9813,
+            "auprc": 0.8689
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9869,
+            "auprc": 0.9605
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9331,
+            "auprc": 0.6909
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.6543,
+            "auprc": 0.1799
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.5235,
+            "auprc": 0.0531
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.9006,
+            "auprc": 0.6195
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9312,
+            "auprc": 0.779
+          }
+        },
+        "reg": 0.1,
+        "temp": 0.08
+      },
+      "minus_intrinsic": {
+        "dim": 1690,
+        "val_auroc_ptbxl_f9": 0.9331,
+        "macro_auroc_all9": 0.8678,
+        "macro_auprc_all9": 0.6457,
+        "elapsed_sec": 19.22,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9162,
+            "auprc": 0.6495
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9872,
+            "auprc": 0.9571
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9815,
+            "auprc": 0.8854
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.986,
+            "auprc": 0.9576
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9288,
+            "auprc": 0.7262
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.647,
+            "auprc": 0.1771
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.5342,
+            "auprc": 0.0547
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8981,
+            "auprc": 0.6331
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.931,
+            "auprc": 0.7709
+          }
+        },
+        "reg": 0.05,
+        "temp": 0.1
+      },
+      "minus_torso": {
+        "dim": 670,
+        "val_auroc_ptbxl_f9": 0.9286,
+        "macro_auroc_all9": 0.8688,
+        "macro_auprc_all9": 0.6254,
+        "elapsed_sec": 20.55,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9136,
+            "auprc": 0.62
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9867,
+            "auprc": 0.9515
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9671,
+            "auprc": 0.8278
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9702,
+            "auprc": 0.9347
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.933,
+            "auprc": 0.6807
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.6162,
+            "auprc": 0.1535
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.5981,
+            "auprc": 0.0632
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8994,
+            "auprc": 0.6026
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9354,
+            "auprc": 0.7949
+          }
+        },
+        "reg": 0.5,
+        "temp": 0.06
+      },
+      "minus_atrial": {
+        "dim": 1803,
+        "val_auroc_ptbxl_f9": 0.9375,
+        "macro_auroc_all9": 0.8647,
+        "macro_auprc_all9": 0.638,
+        "elapsed_sec": 20.91,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9146,
+            "auprc": 0.6508
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9823,
+            "auprc": 0.9407
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9819,
+            "auprc": 0.8865
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9862,
+            "auprc": 0.958
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9286,
+            "auprc": 0.7482
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.6587,
+            "auprc": 0.182
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.5202,
+            "auprc": 0.0506
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8862,
+            "auprc": 0.5925
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9237,
+            "auprc": 0.7331
+          }
+        },
+        "reg": 0.1,
+        "temp": 0.1
+      },
+      "minus_rhythm": {
+        "dim": 1999,
+        "val_auroc_ptbxl_f9": 0.928,
+        "macro_auroc_all9": 0.8572,
+        "macro_auprc_all9": 0.6039,
+        "elapsed_sec": 22.21,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9138,
+            "auprc": 0.6324
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9841,
+            "auprc": 0.9502
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9817,
+            "auprc": 0.8683
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9865,
+            "auprc": 0.958
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9335,
+            "auprc": 0.6935
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.6567,
+            "auprc": 0.1807
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.5432,
+            "auprc": 0.0605
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.7936,
+            "auprc": 0.3386
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.922,
+            "auprc": 0.7526
+          }
+        },
+        "reg": 0.1,
+        "temp": 0.08
+      }
+    },
+    "logreg": {
+      "median_beat": {
+        "dim": 1200,
+        "val_auroc_ptbxl_f9": 0.88,
+        "macro_auroc_all9": 0.781,
+        "macro_auprc_all9": 0.4423,
+        "elapsed_sec": 2.09,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.8627,
+            "auprc": 0.4194
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.943,
+            "auprc": 0.747
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9659,
+            "auprc": 0.8594
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9717,
+            "auprc": 0.9306
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9006,
+            "auprc": 0.5565
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.688,
+            "auprc": 0.1802
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.564,
+            "auprc": 0.0426
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.568,
+            "auprc": 0.1028
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.5655,
+            "auprc": 0.1425
+          }
+        },
+        "C": 0.001
+      },
+      "beat_retaining_waveform": {
+        "dim": 2037,
+        "val_auroc_ptbxl_f9": 0.9149,
+        "macro_auroc_all9": 0.8683,
+        "macro_auprc_all9": 0.5574,
+        "elapsed_sec": 4.29,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.8987,
+            "auprc": 0.5155
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9734,
+            "auprc": 0.8768
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9546,
+            "auprc": 0.8319
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9718,
+            "auprc": 0.9299
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9065,
+            "auprc": 0.5701
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.6919,
+            "auprc": 0.186
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.6705,
+            "auprc": 0.1016
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8265,
+            "auprc": 0.3288
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9208,
+            "auprc": 0.6758
+          }
+        },
+        "C": 0.003
+      },
+      "zerop_ecg": {
+        "dim": 2054,
+        "val_auroc_ptbxl_f9": 0.9231,
+        "macro_auroc_all9": 0.8872,
+        "macro_auprc_all9": 0.6202,
+        "elapsed_sec": 4.72,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9083,
+            "auprc": 0.5931
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9843,
+            "auprc": 0.9474
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9579,
+            "auprc": 0.8168
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9818,
+            "auprc": 0.9511
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9477,
+            "auprc": 0.7137
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.7464,
+            "auprc": 0.2247
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.6394,
+            "auprc": 0.1093
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8871,
+            "auprc": 0.4921
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9318,
+            "auprc": 0.734
+          }
+        },
+        "C": 0.003
+      },
+      "minus_intrinsic": {
+        "dim": 1690,
+        "val_auroc_ptbxl_f9": 0.9364,
+        "macro_auroc_all9": 0.8875,
+        "macro_auprc_all9": 0.6191,
+        "elapsed_sec": 3.09,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9077,
+            "auprc": 0.5874
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9845,
+            "auprc": 0.9495
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.958,
+            "auprc": 0.8201
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9828,
+            "auprc": 0.9516
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9434,
+            "auprc": 0.7064
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.7369,
+            "auprc": 0.2139
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.6512,
+            "auprc": 0.0993
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8898,
+            "auprc": 0.5065
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9333,
+            "auprc": 0.737
+          }
+        },
+        "C": 0.003
+      },
+      "minus_torso": {
+        "dim": 670,
+        "val_auroc_ptbxl_f9": 0.9146,
+        "macro_auroc_all9": 0.8925,
+        "macro_auprc_all9": 0.6025,
+        "elapsed_sec": 1.17,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.8937,
+            "auprc": 0.5318
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.986,
+            "auprc": 0.9506
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9465,
+            "auprc": 0.7791
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9595,
+            "auprc": 0.8942
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9418,
+            "auprc": 0.681
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.7297,
+            "auprc": 0.2181
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.7577,
+            "auprc": 0.1119
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8853,
+            "auprc": 0.5155
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9323,
+            "auprc": 0.7407
+          }
+        },
+        "C": 0.03
+      },
+      "minus_atrial": {
+        "dim": 1803,
+        "val_auroc_ptbxl_f9": 0.9398,
+        "macro_auroc_all9": 0.8724,
+        "macro_auprc_all9": 0.5954,
+        "elapsed_sec": 3.4,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9083,
+            "auprc": 0.5985
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9794,
+            "auprc": 0.9346
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9695,
+            "auprc": 0.847
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9828,
+            "auprc": 0.9513
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.9349,
+            "auprc": 0.6745
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.7261,
+            "auprc": 0.2013
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.5681,
+            "auprc": 0.0631
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.8573,
+            "auprc": 0.4016
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9249,
+            "auprc": 0.6869
+          }
+        },
+        "C": 0.001
+      },
+      "minus_rhythm": {
+        "dim": 1999,
+        "val_auroc_ptbxl_f9": 0.923,
+        "macro_auroc_all9": 0.8735,
+        "macro_auprc_all9": 0.5867,
+        "elapsed_sec": 3.79,
+        "per_class": {
+          "NORM (Sinus Normal)": {
+            "auroc": 0.9059,
+            "auprc": 0.5825
+          },
+          "AFIB (Atrial Fib)": {
+            "auroc": 0.9815,
+            "auprc": 0.9445
+          },
+          "CLBBB (Left BBB)": {
+            "auroc": 0.9546,
+            "auprc": 0.8085
+          },
+          "RBBB (Comp/Incomp)": {
+            "auroc": 0.9817,
+            "auprc": 0.9512
+          },
+          "1AVB (1st-deg AVB)": {
+            "auroc": 0.946,
+            "auprc": 0.7066
+          },
+          "STD (ST Depression)": {
+            "auroc": 0.7525,
+            "auprc": 0.2291
+          },
+          "STE (ST Elevation)": {
+            "auroc": 0.6514,
+            "auprc": 0.1039
+          },
+          "PAC (Prem Atrial)": {
+            "auroc": 0.7739,
+            "auprc": 0.2744
+          },
+          "PVC (Prem Ventric)": {
+            "auroc": 0.9139,
+            "auprc": 0.6792
+          }
+        },
+        "C": 0.003
+      }
+    }
   },
-  "macro_all_9": {
-    "raw_knn": 0.7145,
-    "raw_llr": 0.7916,
-    "zerop_unified": 0.8696,
-    "zerop_dual": 0.8684,
-    "supervised_logreg": 0.8762,
-    "supervised_mlp": 0.8386
+  "paired_bootstrap": {
+    "n_boot": 1000,
+    "cluster_unit": "record_id",
+    "comparisons": {
+      "zerop_vs_beat_retaining_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__beat_retaining_waveform",
+        "auroc_a": 0.8684,
+        "auroc_a_ci95": [
+          0.8623,
+          0.8743
+        ],
+        "auroc_b": 0.8549,
+        "auroc_b_ci95": [
+          0.8488,
+          0.8609
+        ],
+        "delta": 0.0135,
+        "ci95_lo": 0.0082,
+        "ci95_hi": 0.0186,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_beat_retaining_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__beat_retaining_waveform",
+        "auroc_a": 0.8872,
+        "auroc_a_ci95": [
+          0.8806,
+          0.893
+        ],
+        "auroc_b": 0.8683,
+        "auroc_b_ci95": [
+          0.8621,
+          0.8751
+        ],
+        "delta": 0.0189,
+        "ci95_lo": 0.013,
+        "ci95_hi": 0.0241,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_median_beat_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__median_beat",
+        "auroc_a": 0.8684,
+        "auroc_a_ci95": [
+          0.8623,
+          0.8743
+        ],
+        "auroc_b": 0.78,
+        "auroc_b_ci95": [
+          0.7729,
+          0.7867
+        ],
+        "delta": 0.0884,
+        "ci95_lo": 0.0822,
+        "ci95_hi": 0.0949,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_median_beat_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__median_beat",
+        "auroc_a": 0.8872,
+        "auroc_a_ci95": [
+          0.8806,
+          0.893
+        ],
+        "auroc_b": 0.781,
+        "auroc_b_ci95": [
+          0.7741,
+          0.7879
+        ],
+        "delta": 0.1061,
+        "ci95_lo": 0.0986,
+        "ci95_hi": 0.1127,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_minus_intrinsic_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__minus_intrinsic",
+        "auroc_a": 0.8684,
+        "auroc_a_ci95": [
+          0.8623,
+          0.8743
+        ],
+        "auroc_b": 0.8678,
+        "auroc_b_ci95": [
+          0.8616,
+          0.8737
+        ],
+        "delta": 0.0006,
+        "ci95_lo": -0.0018,
+        "ci95_hi": 0.003,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_minus_intrinsic_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__minus_intrinsic",
+        "auroc_a": 0.8872,
+        "auroc_a_ci95": [
+          0.8806,
+          0.893
+        ],
+        "auroc_b": 0.8875,
+        "auroc_b_ci95": [
+          0.8813,
+          0.8932
+        ],
+        "delta": -0.0003,
+        "ci95_lo": -0.0031,
+        "ci95_hi": 0.0023,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_minus_torso_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__minus_torso",
+        "auroc_a": 0.8684,
+        "auroc_a_ci95": [
+          0.8623,
+          0.8743
+        ],
+        "auroc_b": 0.8688,
+        "auroc_b_ci95": [
+          0.8632,
+          0.8746
+        ],
+        "delta": -0.0004,
+        "ci95_lo": -0.0046,
+        "ci95_hi": 0.0037,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_minus_torso_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__minus_torso",
+        "auroc_a": 0.8872,
+        "auroc_a_ci95": [
+          0.8806,
+          0.893
+        ],
+        "auroc_b": 0.8925,
+        "auroc_b_ci95": [
+          0.8868,
+          0.8977
+        ],
+        "delta": -0.0053,
+        "ci95_lo": -0.01,
+        "ci95_hi": -0.0007,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_minus_atrial_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__minus_atrial",
+        "auroc_a": 0.8684,
+        "auroc_a_ci95": [
+          0.8623,
+          0.8743
+        ],
+        "auroc_b": 0.8647,
+        "auroc_b_ci95": [
+          0.8588,
+          0.8705
+        ],
+        "delta": 0.0037,
+        "ci95_lo": 0.0014,
+        "ci95_hi": 0.0057,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_minus_atrial_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__minus_atrial",
+        "auroc_a": 0.8872,
+        "auroc_a_ci95": [
+          0.8806,
+          0.893
+        ],
+        "auroc_b": 0.8724,
+        "auroc_b_ci95": [
+          0.8658,
+          0.8785
+        ],
+        "delta": 0.0148,
+        "ci95_lo": 0.011,
+        "ci95_hi": 0.0182,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_minus_rhythm_ret": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "retrieval__minus_rhythm",
+        "auroc_a": 0.8684,
+        "auroc_a_ci95": [
+          0.8623,
+          0.8743
+        ],
+        "auroc_b": 0.8572,
+        "auroc_b_ci95": [
+          0.851,
+          0.863
+        ],
+        "delta": 0.0112,
+        "ci95_lo": 0.0092,
+        "ci95_hi": 0.0134,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_vs_minus_rhythm_lr": {
+        "model_a": "logreg__zerop_ecg",
+        "model_b": "logreg__minus_rhythm",
+        "auroc_a": 0.8872,
+        "auroc_a_ci95": [
+          0.8806,
+          0.893
+        ],
+        "auroc_b": 0.8735,
+        "auroc_b_ci95": [
+          0.867,
+          0.8794
+        ],
+        "delta": 0.0137,
+        "ci95_lo": 0.0107,
+        "ci95_hi": 0.0168,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "zerop_ret_vs_lr": {
+        "model_a": "retrieval__zerop_ecg",
+        "model_b": "logreg__zerop_ecg",
+        "auroc_a": 0.8684,
+        "auroc_a_ci95": [
+          0.8623,
+          0.8743
+        ],
+        "auroc_b": 0.8872,
+        "auroc_b_ci95": [
+          0.8806,
+          0.893
+        ],
+        "delta": -0.0187,
+        "ci95_lo": -0.0237,
+        "ci95_hi": -0.0136,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      },
+      "beat_retaining_ret_vs_lr": {
+        "model_a": "retrieval__beat_retaining_waveform",
+        "model_b": "logreg__beat_retaining_waveform",
+        "auroc_a": 0.8549,
+        "auroc_a_ci95": [
+          0.8488,
+          0.8609
+        ],
+        "auroc_b": 0.8683,
+        "auroc_b_ci95": [
+          0.8621,
+          0.8751
+        ],
+        "delta": -0.0133,
+        "ci95_lo": -0.0192,
+        "ci95_hi": -0.0074,
+        "n_valid_boot": 1000,
+        "n_clusters": 6877
+      }
+    }
   }
 }

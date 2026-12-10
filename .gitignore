@@ -5,9 +5,10 @@ venv/
 # Downloaded datasets (PhysioNet PTB-XL and CPSC 2018)
 data/
 
-# Cached feature arrays (keep lightweight JSON benchmark summaries tracked)
+# Cached feature arrays and large per-record prediction bundles (keep lightweight JSON summaries tracked)
 results/*.npz
 results/*.npy
+results/predictions/
 
 # Python build and cache artifacts
 __pycache__/
