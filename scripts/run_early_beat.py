@@ -62,7 +62,16 @@ FINDINGS = {
         "CRBBB", "59118001", "59118001", "qrs", ("width",), (432, 54, 1857, 454)
     ),
 }
-COMMON = ("early", "rhythm", "qrs", "combined", "rr", "waveform")
+COMMON = (
+    "early",
+    "rhythm",
+    "qrs",
+    "combined",
+    "combined_z",
+    "combined_white",
+    "rr",
+    "waveform",
+)
 
 
 @dataclass(frozen=True)
@@ -128,11 +137,23 @@ def representations(measurements, n):
     early = np.stack([vector(m.early) for m in measurements])
     rhythm = np.stack([m.rhythm for m in measurements])
     qrs = np.stack([m.qrs for m in measurements])
+    combined = np.column_stack((early, rhythm, qrs))
+    valid_gallery = np.isfinite(combined[:n]).all(axis=1)
+    valid_all = np.isfinite(combined).all(axis=1)
+    mu = combined[:n][valid_gallery].mean(axis=0)
+    sd = np.maximum(combined[:n][valid_gallery].std(axis=0), 1e-8)
+    combined_z = (combined - mu) / sd
+    combined_white = np.full_like(combined, np.nan)
+    whitener_9 = UnsupervisedWhitener(reg=1.0).fit(combined[:n][valid_gallery])
+    combined_white[valid_all] = whitener_9.transform(combined[valid_all])
+
     x = {
         "early": early,
         "rhythm": rhythm,
         "qrs": qrs,
-        "combined": np.column_stack((early, rhythm, qrs)),
+        "combined": combined,
+        "combined_z": combined_z,
+        "combined_white": combined_white,
         "typical": np.stack([vector(m.typical) for m in measurements]),
         "timing": early[:, :2],
         "median_rr": np.array([[m.median_rr] for m in measurements]),
@@ -303,7 +324,12 @@ def main():
             rows = np.array([i for i, r in enumerate(cohort, start) if k in r.findings])
             start += len(cohort)
             results = {
-                m: search(x[m], rows, labels, cosine=m in ("rr", "waveform"))
+                m: search(
+                    x[m],
+                    rows,
+                    labels,
+                    cosine=m in ("combined_white", "rr", "waveform"),
+                )
                 for m in COMMON + f.controls
             }
             clusters = [records[i].cluster for i in rows]

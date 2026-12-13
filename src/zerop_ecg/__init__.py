@@ -7,6 +7,14 @@ from .features import (
     KORS_MATRIX,
     TORSO_SUBBLOCK_SLICES,
 )
+from .measurements import (
+    Beat,
+    Measurements,
+    describe_beat,
+    describe_qrs,
+    describe_rhythm,
+    measure_ecg,
+)
 from .engine import (
     ALL_BLOCKS,
     DEFAULT_BLOCKS,
@@ -38,6 +46,12 @@ __all__ = [
     "extract_beat_retaining_waveform",
     "KORS_MATRIX",
     "TORSO_SUBBLOCK_SLICES",
+    "Beat",
+    "Measurements",
+    "describe_beat",
+    "describe_qrs",
+    "describe_rhythm",
+    "measure_ecg",
     "ALL_BLOCKS",
     "DEFAULT_BLOCKS",
     "MORPH_BLOCKS",

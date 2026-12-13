@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "zerop-ecg"
 version = "0.3.1"
-description = "Fixed biophysical 12-lead ECG features evaluated with whitened retrieval and linear probes"
+description = "Domain-grounded 12-lead ECG retrieval: three-measurement demos and 71-statement biophysical benchmarks"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

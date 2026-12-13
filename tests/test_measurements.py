@@ -81,3 +81,53 @@ def test_missing_vectors_and_tied_scores(monkeypatch):
     assert scores["queries"] == 2
     assert scores["early"]["no_hit_in_10"] == 1
     assert scores["early"]["precision_at_10"] == 0.05
+
+
+def test_public_exports_and_scaled_combined_representations(monkeypatch):
+    from pathlib import Path
+
+    import zerop_ecg
+
+    for name in (
+        "Beat",
+        "Measurements",
+        "describe_beat",
+        "describe_qrs",
+        "describe_rhythm",
+        "measure_ecg",
+    ):
+        assert hasattr(zerop_ecg, name)
+
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "scripts"))
+    from run_early_beat import representations
+
+    rng = np.random.default_rng(0)
+    ms = []
+    for i in range(12):
+        early = zerop_ecg.Beat(
+            float(0.6 + 0.05 * i),
+            float(1.2 - 0.02 * i),
+            float(0.9 - 0.01 * i),
+            (10, 20, 30),
+        )
+        typical = zerop_ecg.Beat(1.0, 1.0, 0.99, (10, 20, 30))
+        ms.append(
+            zerop_ecg.Measurements(
+                early=None if i == 1 else early,
+                typical=None if i == 1 else typical,
+                rhythm=np.full(3, np.nan) if i == 1 else rng.uniform(0.05, 0.5, 3),
+                qrs=rng.uniform(-0.8, 1.4, 3),
+                median_rr=np.nan if i == 1 else 200.0,
+                waveform=rng.normal(size=20),
+            )
+        )
+    reps = representations(ms, n=10)
+    for key in ("combined", "combined_z", "combined_white"):
+        assert reps[key].shape == (12, 9)
+        assert not np.all(np.isfinite(reps[key][1]))
+        assert np.all(np.isfinite(reps[key][0]))
+    valid_gallery = reps["combined_z"][:10][np.isfinite(reps["combined_z"][:10]).all(axis=1)]
+    np.testing.assert_allclose(valid_gallery.mean(axis=0), 0.0, atol=1e-7)
+    np.testing.assert_allclose(valid_gallery.std(axis=0), 1.0, atol=1e-7)
+    norms = np.linalg.norm(reps["combined_white"][0])
+    np.testing.assert_allclose(norms, 1.0, atol=1e-5)

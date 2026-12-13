@@ -4,6 +4,7 @@ Download open-access benchmark datasets from PhysioNet into data/:
   1. PTB-XL v1.0.3 (21,799 clinical 12-lead ECGs, Germany)
   2. PTB-XL+ v1.0.1 tabular feature banks (Uni-G, ECGDeli, 12SL, feature descriptions)
   3. CPSC 2018 shards g1 through g7 (6,877 clinical 12-lead ECGs across 11 Chinese hospitals)
+  4. Chapman-Shaoxing shards g1 through g11 (10,247 clinical 12-lead ECGs, PhysioNet Challenge 2021)
 """
 
 import argparse
@@ -38,6 +39,9 @@ PTBXL_PLUS_FILES = [
 
 CPSC_BASE_URL = "https://physionet.org/files/challenge-2021/1.0.3/training/cpsc_2018"
 CPSC_ALL_SHARDS = ("g1", "g2", "g3", "g4", "g5", "g6", "g7")
+
+CHAPMAN_BASE_URL = "https://physionet.org/files/challenge-2021/1.0.3/training/chapman_shaoxing"
+CHAPMAN_ALL_SHARDS = tuple(f"g{i}" for i in range(1, 12))
 
 
 def _fetch_bytes(url: str, retries: int = 5, timeout: int = 60) -> bytes:
@@ -103,22 +107,20 @@ def download_ptbxl_plus(data_dir: Path = DATA_DIR, files: list[str] | None = Non
     return feat_dir
 
 
-def download_cpsc_shard(
+def _download_challenge_shard(
+    *,
+    label: str,
+    base_url: str,
+    all_shards: tuple[str, ...],
+    root_dir: Path,
     shard: str,
-    data_dir: Path = DATA_DIR,
     max_ecgs: int | None = None,
     workers: int = 12,
+    fallback_next_shard: bool = False,
 ) -> Path:
-    # Reuse legacy data/cpsc2018_g1 if downloading g1 and it already exists
-    cpsc_root = data_dir / "cpsc2018"
-    shard_dir = cpsc_root / shard
-    legacy_g1 = data_dir / "cpsc2018_g1"
-    if shard == "g1" and legacy_g1.exists() and not shard_dir.exists():
-        cpsc_root.mkdir(parents=True, exist_ok=True)
-        shard_dir.symlink_to(legacy_g1.resolve())
-
+    shard_dir = root_dir / shard
     shard_dir.mkdir(parents=True, exist_ok=True)
-    shard_url = f"{CPSC_BASE_URL}/{shard}"
+    shard_url = f"{base_url}/{shard}"
     rec_file = shard_dir / "RECORDS"
     if not (rec_file.exists() and rec_file.stat().st_size > 0):
         rec_file.write_bytes(_fetch_bytes(f"{shard_url}/RECORDS"))
@@ -135,11 +137,11 @@ def download_cpsc_shard(
                 missing.append((f"{rid}{ext}", dst))
 
     if not missing:
-        print(f"CPSC 2018 {shard} already present at {shard_dir} ({len(rec_ids)} RECORDS)")
+        print(f"{label} {shard} already present at {shard_dir} ({len(rec_ids)} RECORDS)")
         return shard_dir
 
     print(
-        f"Downloading {len(missing)} CPSC 2018 {shard} files ({len(rec_ids)} ECGs) with {workers} workers...",
+        f"Downloading {len(missing)} {label} {shard} files ({len(rec_ids)} ECGs) with {workers} workers...",
         flush=True,
     )
 
@@ -181,13 +183,13 @@ def download_cpsc_shard(
                     dst.write_bytes(data)
                     return True
                 if resp.status == 404:
-                    # PhysioNet Challenge 2021 stores boundary records A1000..A6000 in the next shard (g2..g7)
-                    if shard in CPSC_ALL_SHARDS:
-                        idx_s = CPSC_ALL_SHARDS.index(shard)
-                        if idx_s + 1 < len(CPSC_ALL_SHARDS):
-                            next_shard = CPSC_ALL_SHARDS[idx_s + 1]
+                    # PhysioNet Challenge 2021 stores CPSC boundary records A1000..A6000 in the next shard (g2..g7)
+                    if fallback_next_shard and shard in all_shards:
+                        idx_s = all_shards.index(shard)
+                        if idx_s + 1 < len(all_shards):
+                            next_shard = all_shards[idx_s + 1]
                             try:
-                                dst.write_bytes(_fetch_bytes(f"{CPSC_BASE_URL}/{next_shard}/{rel}", retries=2))
+                                dst.write_bytes(_fetch_bytes(f"{base_url}/{next_shard}/{rel}", retries=2))
                                 return True
                             except urllib.error.HTTPError:
                                 pass
@@ -222,6 +224,32 @@ def download_cpsc_shard(
     return shard_dir
 
 
+def download_cpsc_shard(
+    shard: str,
+    data_dir: Path = DATA_DIR,
+    max_ecgs: int | None = None,
+    workers: int = 12,
+) -> Path:
+    # Reuse legacy data/cpsc2018_g1 if downloading g1 and it already exists
+    cpsc_root = data_dir / "cpsc2018"
+    shard_dir = cpsc_root / shard
+    legacy_g1 = data_dir / "cpsc2018_g1"
+    if shard == "g1" and legacy_g1.exists() and not shard_dir.exists():
+        cpsc_root.mkdir(parents=True, exist_ok=True)
+        shard_dir.symlink_to(legacy_g1.resolve())
+
+    return _download_challenge_shard(
+        label="CPSC 2018",
+        base_url=CPSC_BASE_URL,
+        all_shards=CPSC_ALL_SHARDS,
+        root_dir=cpsc_root,
+        shard=shard,
+        max_ecgs=max_ecgs,
+        workers=workers,
+        fallback_next_shard=True,
+    )
+
+
 def download_cpsc_all(
     data_dir: Path = DATA_DIR,
     shards: tuple[str, ...] = CPSC_ALL_SHARDS,
@@ -236,19 +264,52 @@ def download_cpsc_g1(data_dir: Path = DATA_DIR, max_ecgs: int = 1000, workers: i
     return download_cpsc_shard("g1", data_dir=data_dir, max_ecgs=max_ecgs, workers=workers)
 
 
+def download_chapman_shard(
+    shard: str,
+    data_dir: Path = DATA_DIR,
+    max_ecgs: int | None = None,
+    workers: int = 12,
+) -> Path:
+    return _download_challenge_shard(
+        label="Chapman-Shaoxing",
+        base_url=CHAPMAN_BASE_URL,
+        all_shards=CHAPMAN_ALL_SHARDS,
+        root_dir=data_dir / "chapman_shaoxing",
+        shard=shard,
+        max_ecgs=max_ecgs,
+        workers=workers,
+        fallback_next_shard=False,
+    )
+
+
+def download_chapman_all(
+    data_dir: Path = DATA_DIR,
+    shards: tuple[str, ...] = CHAPMAN_ALL_SHARDS,
+    workers: int = 12,
+) -> Path:
+    for shard in shards:
+        download_chapman_shard(shard, data_dir=data_dir, workers=workers)
+    return data_dir / "chapman_shaoxing"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Download PTB-XL, PTB-XL+, and CPSC 2018 (g1..g7) datasets from PhysioNet."
+        description="Download PTB-XL, PTB-XL+, CPSC 2018 (g1..g7), and Chapman-Shaoxing (g1..g11) from PhysioNet."
     )
     parser.add_argument(
         "--dataset",
-        choices=["all", "ptbxl", "ptbxl_plus", "cpsc"],
+        choices=["all", "ptbxl", "ptbxl_plus", "cpsc", "chapman"],
         default="all",
     )
     parser.add_argument(
         "--cpsc-shards",
         default=",".join(CPSC_ALL_SHARDS),
         help="Comma-separated CPSC 2018 shards (default: g1,g2,g3,g4,g5,g6,g7)",
+    )
+    parser.add_argument(
+        "--chapman-shards",
+        default=",".join(CHAPMAN_ALL_SHARDS),
+        help="Comma-separated Chapman-Shaoxing shards (default: g1..g11)",
     )
     parser.add_argument("--workers", type=int, default=12)
     args = parser.parse_args()
@@ -260,6 +321,9 @@ def main() -> None:
     if args.dataset in ("all", "cpsc"):
         shards = tuple(s.strip() for s in args.cpsc_shards.split(",") if s.strip())
         download_cpsc_all(shards=shards, workers=args.workers)
+    if args.dataset in ("all", "chapman"):
+        shards = tuple(s.strip() for s in args.chapman_shards.split(",") if s.strip())
+        download_chapman_all(shards=shards, workers=args.workers)
 
 
 if __name__ == "__main__":

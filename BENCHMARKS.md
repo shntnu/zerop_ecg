@@ -1,5 +1,7 @@
 # 0p-ECG: fixed biophysical ECG features with whitened retrieval and linear probes
 
+> **Looking for the three-measurement retrieval demo?** See [README.md](README.md) or [open the interactive viewer](https://shntnu.github.io/zerop_ecg/). This report documents the companion full-scale study: how one unified 2,054-feature biophysical representation performs across all 71 PTB-XL clinical statements and 6,877 CPSC 2018 ECGs once unlabeled corpus ZCA whitening is added.
+
 Explicit, physically grounded 12-lead electrocardiogram (ECG) features (~4 ms/ECG batched across 10 CPU cores; ~150 to 240 ms single-query CPU latency, zero neural training), paired with unlabeled corpus ZCA whitening and either non-parametric kernel retrieval or an L2-regularized linear probe, reach `0.9298` macro AUROC across all 71 clinical statements on [PTB-XL](https://doi.org/10.1038/s41597-020-0495-6) under retrieval (`0.9354` when combined with `Uni-G`; `0.9216` and `0.9267` under L2 `LogisticRegression`).
 Under the exact same Fold-9 validation grid on Fold 10 (`N = 2,198` records, `1,904` patients), `0p-ECG` outperforms commercial `12SL` (`0.9033`), `Uni-G` (`0.9091`), open-source `ECGDeli` (`0.8929`), and a dimensionality-matched `2,037D` beat-retaining waveform baseline (`0.9074`), while landing in the same range as from-scratch 1D CNNs (`0.925`) and frozen self-supervised encoders (`0.927`).
 
