@@ -500,6 +500,12 @@ def _validate_ecg_input(ecg_raw: np.ndarray, fs: float) -> np.ndarray:
 
 def extract_beat_retaining_waveform(ecg_raw: np.ndarray, fs: float = 250.0) -> np.ndarray:
     """Fast standalone extractor for the 2,037D beat-retaining waveform baseline."""
+    waveform, _, _, _ = _waveform_and_landmarks(ecg_raw, fs)
+    return waveform
+
+
+def _waveform_and_landmarks(ecg_raw: np.ndarray, fs: float):
+    """Share the baseline's peaks, heart trajectory and median QRS with the demo."""
     ecg_raw = _validate_ecg_input(ecg_raw, fs=fs)
     T_raw = len(ecg_raw)
     if abs(fs - 250.0) < 1e-3 and T_raw > 30:
@@ -552,9 +558,10 @@ def extract_beat_retaining_waveform(ecg_raw: np.ndarray, fs: float = 250.0) -> n
 
     _, _, raw_beats, _ = _align_beats_to_median(vcg_beats, res_beats, raw_beats, pre=pre, max_lag=5)
     raw_med = np.median(raw_beats, axis=0)
-    _, _, _, _, _, _, _, _, tp_base = _delineate_median_beat(raw_med, rr_med_samp=rr_med_samp, pre=pre)
+    onset, offset, *_, pq_base, tp_base = _delineate_median_beat(raw_med, rr_med_samp=rr_med_samp, pre=pre)
     raw_tp = raw_med - tp_base[None, :]
-    return _compute_beat_retaining_waveform(ecg_raw, ecg, raw_beats, raw_tp, peaks, fs=fs)
+    waveform = _compute_beat_retaining_waveform(ecg_raw, ecg, raw_beats, raw_tp, peaks, fs=fs)
+    return waveform, peaks, vcg, raw_med[onset : offset + 1] - pq_base
 
 
 def _beat_spectral_bank_8l(l8_pq: np.ndarray, fs: float = 250.0) -> np.ndarray:
